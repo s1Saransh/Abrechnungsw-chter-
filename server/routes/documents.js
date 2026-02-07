@@ -252,4 +252,79 @@ router.delete('/:id', auth, async (req, res) => {
     }
 });
 
+// @route   POST /api/documents/compare
+// @desc    Compare two bills for year-over-year analysis
+// @access  Private
+router.post('/compare', auth, async (req, res) => {
+    const { currentBillId, previousBillId } = req.body;
+
+    if (!currentBillId || !previousBillId) {
+        return res.status(400).json({ message: 'Both currentBillId and previousBillId are required' });
+    }
+
+    try {
+        const currentBill = await Bill.findById(currentBillId);
+        const previousBill = await Bill.findById(previousBillId);
+
+        if (!currentBill || !previousBill) {
+            return res.status(404).json({ message: 'One or both bills not found' });
+        }
+
+        // Check permission
+        if (currentBill.tenant.toString() !== req.user.id &&
+            req.user.role !== 'admin' &&
+            req.user.role !== 'property_manager') {
+            return res.status(401).json({ message: 'Not authorized' });
+        }
+
+        // Compare abrechnung fields
+        const comparison = [];
+        const abrechnungFields = [
+            'betriebskosten_umlagefaehig',
+            'betriebskosten_nicht_umlagefaehig',
+            'heizkosten',
+            'advance_total',
+            'final_balance'
+        ];
+
+        for (const field of abrechnungFields) {
+            const currentValue = currentBill.abrechnung?.[field] || 0;
+            const previousValue = previousBill.abrechnung?.[field] || 0;
+
+            let deviationPercent = 0;
+            if (previousValue !== 0) {
+                deviationPercent = ((currentValue - previousValue) / Math.abs(previousValue)) * 100;
+            } else if (currentValue !== 0) {
+                deviationPercent = 100; // New cost that didn't exist before
+            }
+
+            const flagged = Math.abs(deviationPercent) > 10;
+
+            comparison.push({
+                category: field.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                previousYear: previousValue,
+                currentYear: currentValue,
+                deviationPercent: Math.round(deviationPercent * 100) / 100,
+                flagged
+            });
+        }
+
+        // Save comparison results to current bill
+        currentBill.yearOverYearAnalysis = comparison;
+        await currentBill.save();
+
+        res.json({
+            message: 'Comparison completed',
+            currentBillId,
+            previousBillId,
+            comparison,
+            flaggedCount: comparison.filter(c => c.flagged).length
+        });
+
+    } catch (err) {
+        console.error('Comparison Error:', err.message);
+        res.status(500).send('Server Error');
+    }
+});
+
 module.exports = router;

@@ -11,6 +11,18 @@ const BillSchema = new mongoose.Schema({
         ref: 'User',
         required: true
     },
+    property: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Property'
+    },
+    year: {
+        type: Number
+    },
+    status: {
+        type: String,
+        enum: ['pending', 'analyzed', 'reviewed', 'error'],
+        default: 'pending'
+    },
     document_info: {
         format_version: String,
         verwalter: String,
@@ -87,6 +99,13 @@ const BillSchema = new mongoose.Schema({
         expected: Number,
         actual: Number,
         type: { type: String, enum: ['ERROR', 'WARNING'] }
+    }],
+    yearOverYearAnalysis: [{
+        category: String,
+        previousYear: Number,
+        currentYear: Number,
+        deviationPercent: Number,
+        flagged: { type: Boolean, default: false }
     }],
     createdAt: {
         type: Date,
