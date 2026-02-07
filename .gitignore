@@ -29,3 +29,6 @@ build/
 
 # But keep .gitkeep files
 !.gitkeep
+
+# Include middleware files
+!server/middleware/*.js
