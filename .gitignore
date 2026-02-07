@@ -32,3 +32,6 @@ build/
 
 # Include middleware files
 !server/middleware/*.js
+
+# Include models files
+!server/models/*.js
