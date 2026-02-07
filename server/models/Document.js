@@ -23,6 +23,10 @@ const DocumentSchema = new mongoose.Schema({
     uploadDate: {
         type: Date,
         default: Date.now
+    },
+    property: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Property'
     }
 });
 

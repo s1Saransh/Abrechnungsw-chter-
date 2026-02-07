@@ -42,11 +42,20 @@ const BillSchema = new mongoose.Schema({
         page: Number
     }],
     abrechnung: {
+        // Heizkosten specific fields
+        heizkosten_gesamt: { type: Number, default: 0.00 },
+        grundkosten: { type: Number, default: 0.00 },
+        verbrauchskosten: { type: Number, default: 0.00 },
+        warmwasserkosten: { type: Number, default: 0.00 },
+        verbrauchseinheiten: { type: Number, default: 0.00 },
+        preis_pro_einheit: { type: Number, default: 0.00 },
+
+        // Standard Hausgeld/Nebenkosten fields
         betriebskosten_umlagefaehig: { type: Number, default: 0.00 },
         betriebskosten_nicht_umlagefaehig: { type: Number, default: 0.00 },
         abzgl_einnahmen: { type: Number, default: 0.00 },
         abzgl_entnahme_aus_ruecklage: { type: Number, default: 0.00 },
-        heizkosten: { type: Number, default: 0.00 },
+        heizkosten: { type: Number, default: 0.00 }, // Generic placeholder often used in Hausgeld
         abzgl_hausgeldvorschuesse: { type: Number, default: 0.00 },
         betriebskosten_anpassung_der_vorschuesse: { type: Number, default: 0.00 },
         zufuehrung_zur_instandhaltung: { type: Number, default: 0.00 },

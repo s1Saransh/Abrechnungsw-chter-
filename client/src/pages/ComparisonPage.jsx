@@ -124,7 +124,7 @@ const ComparisonPage = () => {
                                     <option value="">Bitte auswählen...</option>
                                     {documents.map((doc) => (
                                         <option key={doc._id} value={doc.bill._id}>
-                                            {doc.documentName} {doc.bill.year && `(${doc.bill.year})`}
+                                            {doc.documentName} {doc.bill.year && `(${doc.bill.year})`} - {doc.bill.billType}
                                         </option>
                                     ))}
                                 </select>
@@ -141,11 +141,20 @@ const ComparisonPage = () => {
                                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 >
                                     <option value="">Bitte auswählen...</option>
-                                    {documents.map((doc) => (
-                                        <option key={doc._id} value={doc.bill._id}>
-                                            {doc.documentName} {doc.bill.year && `(${doc.bill.year})`}
-                                        </option>
-                                    ))}
+                                    {documents
+                                        .filter(doc => {
+                                            if (!currentBillId) return true;
+                                            const currentDoc = documents.find(d => d.bill._id === currentBillId);
+                                            // Only show bills of same type, and exclude the current bill itself
+                                            return currentDoc &&
+                                                doc.bill.billType === currentDoc.bill.billType &&
+                                                doc.bill._id !== currentBillId;
+                                        })
+                                        .map((doc) => (
+                                            <option key={doc._id} value={doc.bill._id}>
+                                                {doc.documentName} {doc.bill.year && `(${doc.bill.year})`} - {doc.bill.billType}
+                                            </option>
+                                        ))}
                                 </select>
                             </div>
                         </div>

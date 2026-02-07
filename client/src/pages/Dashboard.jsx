@@ -9,6 +9,8 @@ const Dashboard = () => {
     const [documents, setDocuments] = useState([]);
     const navigate = useNavigate();
 
+    const [deleteDocId, setDeleteDocId] = useState(null);
+
     useEffect(() => {
         fetchDocuments();
     }, []);
@@ -23,17 +25,24 @@ const Dashboard = () => {
         }
     };
 
-    const handleDelete = async (e, id) => {
-        e.stopPropagation(); // Prevent card click
-        if (window.confirm('Sind Sie sicher, dass Sie dieses Dokument löschen möchten?')) {
-            try {
-                await axios.delete(`/api/documents/${id}`);
-                setDocuments(documents.filter(doc => doc._id !== id));
-            } catch (err) {
-                console.error('Error deleting document', err);
-                alert('Fehler beim Löschen des Dokuments.');
-            }
+    const confirmDelete = async () => {
+        if (!deleteDocId) return;
+
+        try {
+            await axios.delete(`/api/documents/${deleteDocId}`);
+            setDocuments(documents.filter(doc => doc._id !== deleteDocId));
+            setDeleteDocId(null);
+        } catch (err) {
+            console.error('Error deleting document', err);
+            alert(`Fehler beim Löschen des Dokuments: ${err.response?.data?.message || err.message}`);
+            setDeleteDocId(null);
         }
+    };
+
+    const handleDeleteClick = (e, id) => {
+        e.stopPropagation();
+        e.preventDefault();
+        setDeleteDocId(id);
     };
 
     const handleSelectDocument = (doc) => {
@@ -49,6 +58,37 @@ const Dashboard = () => {
             </div>
 
             <Navbar />
+
+            {/* Custom Delete Confirmation Modal */}
+            {deleteDocId && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fadeIn">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all scale-100">
+                        <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                            <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <h3 className="text-xl font-bold text-center text-slate-900 mb-2">Dokument löschen?</h3>
+                        <p className="text-slate-500 text-center mb-6">
+                            Sind Sie sicher, dass Sie dieses Dokument unwiderruflich löschen möchten? Alle zugehörigen Analysedaten gehen verloren.
+                        </p>
+                        <div className="flex gap-3 justify-center">
+                            <button
+                                onClick={() => setDeleteDocId(null)}
+                                className="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-colors"
+                            >
+                                Abbrechen
+                            </button>
+                            <button
+                                onClick={confirmDelete}
+                                className="px-5 py-2.5 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 shadow-lg shadow-red-500/30 transition-colors"
+                            >
+                                Löschen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-12 animate-fadeIn">
                 <div className="flex justify-between items-end mb-12">
@@ -108,7 +148,7 @@ const Dashboard = () => {
 
                                             {/* Delete Button */}
                                             <button
-                                                onClick={(e) => handleDelete(e, doc._id)}
+                                                onClick={(e) => handleDeleteClick(e, doc._id)}
                                                 className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors z-10"
                                                 title="Dokument löschen"
                                             >

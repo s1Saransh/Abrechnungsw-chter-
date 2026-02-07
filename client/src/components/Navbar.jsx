@@ -21,7 +21,7 @@ const Navbar = () => {
             <div className="max-w-7xl mx-auto px-6 lg:px-12">
                 <div className="flex justify-between items-center h-20">
                     {/* Logo */}
-                    <Link to="/dashboard" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
+                    <Link to={user?.role === 'admin' ? "/admin" : "/dashboard"} className="flex items-center gap-3 hover:opacity-90 transition-opacity">
                         <div className="p-2 bg-gradient-to-tr from-cyan-500 to-blue-600 rounded-lg shadow-lg shadow-cyan-500/20">
                             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -32,51 +32,94 @@ const Navbar = () => {
 
                     {/* Main Navigation Links */}
                     <div className="hidden md:flex items-center space-x-1 bg-slate-100 p-1 rounded-full border border-slate-200">
-                        <Link
-                            to="/dashboard"
-                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/dashboard')
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
-                                }`}
-                        >
-                            Dashboard
-                        </Link>
-                        <Link
-                            to="/history"
-                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/history')
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
-                                }`}
-                        >
-                            Verlauf
-                        </Link>
-                        <Link
-                            to="/analysis"
-                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/analysis')
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
-                                }`}
-                        >
-                            Analyse
-                        </Link>
-                        <Link
-                            to="/properties"
-                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/properties')
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
-                                }`}
-                        >
-                            Immobilien
-                        </Link>
-                        <Link
-                            to="/comparison"
-                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/comparison')
-                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
-                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
-                                }`}
-                        >
-                            Vergleich
-                        </Link>
+                        {user?.role === 'admin' ? (
+                            <>
+                                <Link
+                                    to="/admin"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/admin')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Admin
+                                </Link>
+                                <Link
+                                    to="/properties"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/properties')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Immobilien
+                                </Link>
+                                <Link
+                                    to="/analysis"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/analysis')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Analyse
+                                </Link>
+                                <Link
+                                    to="/comparison"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/comparison')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Vergleich
+                                </Link>
+                            </>
+                        ) : (
+                            <>
+                                <Link
+                                    to="/dashboard"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/dashboard')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Dashboard
+                                </Link>
+                                <Link
+                                    to="/history"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/history')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Verlauf
+                                </Link>
+                                <Link
+                                    to="/analysis"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/analysis')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Analyse
+                                </Link>
+                                <Link
+                                    to="/properties"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/properties')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Immobilien
+                                </Link>
+                                <Link
+                                    to="/comparison"
+                                    className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/comparison')
+                                        ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                        }`}
+                                >
+                                    Vergleich
+                                </Link>
+                            </>
+                        )}
                     </div>
 
                     {/* User Profile */}

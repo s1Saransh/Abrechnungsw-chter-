@@ -62,12 +62,13 @@ router.post('/register', async (req, res) => {
 // @desc    Authenticate user & get token (accepts email or username)
 // @access  Public
 router.post('/login', async (req, res) => {
-    const { email, password } = req.body;
+    const { email, username, password } = req.body;
+    const identifier = email || username;
 
     try {
         // Try to find user by email or username
         let user = await User.findOne({
-            $or: [{ email: email }, { username: email }]
+            $or: [{ email: identifier }, { username: identifier }]
         });
 
         if (!user) {

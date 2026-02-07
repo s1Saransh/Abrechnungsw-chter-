@@ -1,6 +1,7 @@
 import React from 'react';
+import axios from 'axios';
 
-const AnalysisResult = ({ document }) => {
+const AnalysisResult = ({ document, onUpdate }) => {
     if (!document) return null;
 
     const { bill } = document;
@@ -17,6 +18,21 @@ const AnalysisResult = ({ document }) => {
     }
 
     const { abrechnung, betriebskosten, heizkosten, anomalies, document_info, yearOverYearAnalysis } = bill;
+
+    const formatValue = (val) => {
+        if (val === undefined || val === null) return 'N/A';
+        if (typeof val === 'number') {
+            return val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        if (typeof val === 'string') {
+            // If it's a clean US float string "-372.45" or "-372", format it
+            // But careful not to break strings that are already German or text
+            if (/^-?\d+(\.\d+)?$/.test(val)) {
+                return parseFloat(val).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+        }
+        return val;
+    };
 
     return (
         <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
@@ -57,17 +73,37 @@ const AnalysisResult = ({ document }) => {
                         </div>
                         <div className="p-4 space-y-3">
                             {anomalies.map((ano, idx) => (
-                                <div key={idx} className="flex items-start text-sm text-red-700 bg-white p-3 rounded border border-red-100 shadow-sm">
+                                <div key={idx} className="flex items-start text-sm text-red-700 bg-white p-3 rounded border border-red-100 shadow-sm relative group">
                                     <div className="flex-1">
                                         <span className="font-bold block text-red-800">{ano.item || ano.kostenart || 'Fehler'}:</span>
                                         <span className="block mb-1">{ano.description || ano.message || 'Keine Beschreibung'}</span>
                                         {(ano.reported || ano.correct || ano.expected || ano.actual) && (
                                             <div className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded inline-block border border-red-200">
-                                                <span className="font-semibold">Gemeldet:</span> {ano.reported || ano.expected || 'N/A'} <span className="mx-1">|</span> <span className="font-semibold">Korrekt:</span> {ano.correct || ano.actual || 'N/A'}
+                                                <span className="font-semibold">Gemeldet:</span> {formatValue(ano.reported || ano.expected)} <span className="mx-1">|</span> <span className="font-semibold">Korrekt:</span> {formatValue(ano.correct || ano.actual)}
                                             </div>
                                         )}
                                     </div>
                                     {ano.page && <span className="text-xs text-gray-400 ml-2">Seite {ano.page}</span>}
+
+                                    <button
+                                        onClick={async (e) => {
+                                            e.stopPropagation();
+                                            // Optimistic update or wait? Wait is safer.
+                                            try {
+                                                const res = await axios.delete(`/api/documents/${document._id}/anomalies/${idx}`);
+                                                if (onUpdate) onUpdate(res.data);
+                                            } catch (err) {
+                                                console.error("Error dismissing anomaly", err);
+                                                alert("Fehler beim Ignorieren.");
+                                            }
+                                        }}
+                                        className="ml-3 text-red-300 hover:text-red-500 transition-colors p-1 rounded hover:bg-red-50"
+                                        title="Als falsch positiv markieren (löschen)"
+                                    >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
                                 </div>
                             ))}
                         </div>
@@ -109,11 +145,17 @@ const AnalysisResult = ({ document }) => {
                                     {yearOverYearAnalysis.map((item, idx) => (
                                         <tr key={idx} className={`border-t border-blue-100 ${item.flagged ? 'bg-orange-50' : ''}`}>
                                             <td className="py-2 capitalize">{item.category}</td>
-                                            <td className="py-2 text-right font-mono">{item.previousYear?.toFixed(2)} €</td>
-                                            <td className="py-2 text-right font-mono">{item.currentYear?.toFixed(2)} €</td>
+                                            <td className="py-2 text-right font-mono">{item.previousYear?.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
+                                            <td className="py-2 text-right font-mono">{item.currentYear?.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</td>
                                             <td className={`py-2 text-right font-mono font-bold ${item.flagged ? (item.deviationPercent > 0 ? 'text-red-600' : 'text-green-600') : 'text-gray-600'}`}>
-                                                {item.deviationPercent > 0 ? '+' : ''}{item.deviationPercent?.toFixed(1)}%
-                                                {item.flagged && <span className="ml-1">⚠️</span>}
+                                                {item.deviationPercent !== null && item.deviationPercent !== undefined ? (
+                                                    <>
+                                                        {item.deviationPercent > 0 ? '+' : ''}{item.deviationPercent.toFixed(1)}%
+                                                        {item.flagged && <span className="ml-1">⚠️</span>}
+                                                    </>
+                                                ) : (
+                                                    <span className="text-gray-400 font-normal">Neu</span>
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
@@ -130,12 +172,18 @@ const AnalysisResult = ({ document }) => {
                         <h4 className="text-md font-semibold text-gray-900 mb-3 border-l-4 border-blue-500 pl-3">Zusammenfassung</h4>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
                             {Object.entries(abrechnung)
-                                .filter(([key, value]) => value !== 0) // Filter out 0 values (fields not extracted or empty)
+                                .filter(([key, value]) => value !== 0 && key !== '_id') // Filter out 0 values and database IDs
                                 .map(([key, value]) => (
                                     <div key={key} className="flex justify-between items-center bg-white p-3 rounded shadow-sm border border-gray-100">
-                                        <span className="text-sm text-gray-600 capitalize">{key.replace(/_/g, ' ')}</span>
-                                        <span className={`font-mono font-medium ${value < 0 ? 'text-green-600' : 'text-gray-900'}`}>
-                                            {typeof value === 'number' ? value.toFixed(2) : value} €
+                                        <span className="text-sm text-gray-600 capitalize">
+                                            {key.replace(/_/g, ' ').replace('ue', 'ü').replace('ae', 'ä').replace('oe', 'ö')}
+                                        </span>
+                                        <span className={`font-mono font-medium ${(key === 'final_balance' || key === 'nachzahlung') && value > 0 ? 'text-red-600' :
+                                                (key === 'final_balance' || key === 'guthaben') && value < 0 ? 'text-green-600' :
+                                                    'text-gray-900'
+                                            }`}>
+                                            {typeof value === 'number' ? value.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : value}
+                                            {key === 'verbrauchseinheiten' ? '' : ' €'}
                                         </span>
                                     </div>
                                 ))}

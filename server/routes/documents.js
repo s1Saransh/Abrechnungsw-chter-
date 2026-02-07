@@ -35,9 +35,10 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
         return res.status(400).json({ message: 'No file uploaded' });
     }
 
-    // Get bill type from request (default to 'hausgeld')
+    // Get bill type and property from request
     const billType = req.body.billType || 'hausgeld';
-    console.log("Processing bill type:", billType);
+    const propertyId = req.body.propertyId || null;
+    console.log("Processing bill type:", billType, "Property:", propertyId);
 
     // Check for duplicate document
     const existingDoc = await Document.findOne({
@@ -95,7 +96,8 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
             tenantName: user.username,
             documentName: req.file.originalname,
             date: extractedData.date || null,
-            pages: pages.slice(0, 5)
+            pages: pages.slice(0, 5),
+            property: propertyId // Save property link
         });
         const savedDoc = await newDoc.save();
 
@@ -132,15 +134,9 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                     abrechnung: billData,
                     document_info: geminiResult.document_info, // Save new document info
                     anomalies: geminiResult.errors_found || [], // Map new errors structure
-                    billType: billType // Store the bill type for comparison
+                    billType: billType, // Store the bill type for comparison
+                    property: propertyId // Save property link
                 };
-
-                // Mapping to likely Schema fields (based on previous code)
-                // "betriebskosten_umlagefaehig" -> likely needs to go into 'betriebskosten.summe_umlagefaehig' etc so the frontend works?
-                // The user explicitly asked for "save as abrecnung". 
-                // If the schema is strict, we might need to modify it. 
-                // Let's assume the Bill model has an 'abrechnung' field or is flexible (Mixed type).
-                // Or I can update the Bill model in a separate step if this fails.
 
                 try {
                     const newBill = new Bill(billPayload);
@@ -151,13 +147,20 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                     // AUTOMATIC YEAR-OVER-YEAR COMPARISON
                     // ==========================================
                     // Find the most recent previous bill for this tenant OF THE SAME TYPE
-                    const previousBill = await Bill.findOne({
+                    // Filter by Property if available
+                    const query = {
                         tenant: req.user.id,
                         _id: { $ne: savedBill._id }, // Exclude current bill
                         billType: billType // Only compare with same bill type
-                    }).sort({ createdAt: -1 }).lean();
+                    };
 
-                    console.log(`Looking for previous ${billType} bill for comparison...`);
+                    if (propertyId) {
+                        query.property = propertyId;
+                    }
+
+                    const previousBill = await Bill.findOne(query).sort({ createdAt: -1 }).lean();
+
+                    console.log(`Looking for previous ${billType} bill for comparison... Property: ${propertyId}`);
                     console.log(`Found previous bill:`, previousBill ? previousBill._id : 'None');
 
                     if (previousBill && previousBill.abrechnung && billData) {
@@ -193,27 +196,45 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                         }
 
                         for (const field of fieldsToCompare) {
-                            const prevValue = parseFloat(previousAbrechnung[field]) || 0;
-                            const currValue = parseFloat(currentAbrechnung[field]) || 0;
+                            let comparisonPrevValue = parseFloat(previousAbrechnung[field]) || 0;
+                            const comparisonCurrValue = parseFloat(currentAbrechnung[field]) || 0;
+
+                            // BACKWARD COMPATIBILITY: Map legacy fields if new fields are 0/missing
+                            if (billType === 'heizung' && comparisonPrevValue === 0) {
+                                if (field === 'heizkosten_gesamt' && previousAbrechnung.heizkosten) {
+                                    comparisonPrevValue = parseFloat(previousAbrechnung.heizkosten);
+                                }
+                                // Legacy bills didn't have detailed breakdown, so we can't map grundkosten/verbrauchskosten
+                                // But we can at least compare the totals
+                            }
 
                             // Skip if both values are 0 or very small
-                            if (Math.abs(prevValue) < 0.01 && Math.abs(currValue) < 0.01) continue;
+                            if (Math.abs(comparisonPrevValue) < 0.01 && Math.abs(comparisonCurrValue) < 0.01) continue;
 
                             // Calculate deviation percentage
                             let deviationPercent = 0;
-                            if (prevValue !== 0) {
-                                deviationPercent = ((currValue - prevValue) / Math.abs(prevValue)) * 100;
-                            } else if (currValue !== 0) {
-                                deviationPercent = 100; // New cost appeared
+
+                            // If previous value is 0 (and it's a new field that didn't exist before), 
+                            // we shouldn't flag it as a 100% increase error implies it went from 0 to X.
+                            // Instead we mark it as "New Data" or just show values without flag.
+                            const isNewField = comparisonPrevValue === 0 && comparisonCurrValue > 0;
+
+                            if (!isNewField) {
+                                if (comparisonPrevValue !== 0) {
+                                    deviationPercent = ((comparisonCurrValue - comparisonPrevValue) / Math.abs(comparisonPrevValue)) * 100;
+                                }
                             }
 
-                            const flagged = Math.abs(deviationPercent) > 10;
+                            // Only flag if:
+                            // 1. It's NOT a new field (comparisonPrevValue != 0)
+                            // 2. Deviation is > 10%
+                            const flagged = !isNewField && Math.abs(deviationPercent) > 10;
 
                             yearOverYearAnalysis.push({
                                 category: field.replace(/_/g, ' '),
-                                previousYear: prevValue,
-                                currentYear: currValue,
-                                deviationPercent: Math.round(deviationPercent * 100) / 100,
+                                previousYear: comparisonPrevValue,
+                                currentYear: comparisonCurrValue,
+                                deviationPercent: isNewField ? null : Math.round(deviationPercent * 100) / 100, // Null for new fields
                                 flagged
                             });
 
@@ -277,8 +298,19 @@ router.get('/', auth, async (req, res) => {
         let query = {};
         if (req.user.role === 'admin' || req.user.role === 'property_manager') {
             query = {};
+            // Allow admin to filter by property or tenant
+            if (req.query.property) {
+                query.property = req.query.property;
+            }
+            if (req.query.tenant) {
+                query.tenant = req.query.tenant;
+            }
         } else {
             query = { tenant: req.user.id };
+            // Allow tenant to filter by their own property
+            if (req.query.property) {
+                query.property = req.query.property;
+            }
         }
 
         const docs = await Document.find(query).sort({ uploadDate: -1 }).lean();
@@ -375,15 +407,48 @@ router.post('/compare', auth, async (req, res) => {
             return res.status(401).json({ message: 'Not authorized' });
         }
 
+        const currentBillType = currentBill.billType || 'hausgeld';
+        const previousBillType = previousBill.billType || 'hausgeld';
+
+        if (currentBillType !== previousBillType) {
+            return res.status(400).json({
+                message: `Comparison mismatch: Cannot compare ${currentBillType} with ${previousBillType}`
+            });
+        }
+
         // Compare abrechnung fields
         const comparison = [];
-        const abrechnungFields = [
-            'betriebskosten_umlagefaehig',
-            'betriebskosten_nicht_umlagefaehig',
-            'heizkosten',
-            'advance_total',
-            'final_balance'
-        ];
+        // Determine comparison fields based on bill type
+        let abrechnungFields = [];
+
+        if (currentBillType === 'heizung') {
+            abrechnungFields = [
+                'heizkosten_gesamt',
+                'grundkosten',
+                'verbrauchskosten',
+                'warmwasserkosten',
+                'verbrauchseinheiten',
+                'final_balance'
+            ];
+        } else if (currentBillType === 'energie') {
+            abrechnungFields = [
+                'verbrauchskosten',
+                'grundkosten',
+                'verbrauchseinheiten',
+                'advance_total',
+                'final_balance'
+            ];
+        }
+        else {
+            // Default Hausgeld / Nebenkosten
+            abrechnungFields = [
+                'betriebskosten_umlagefaehig',
+                'betriebskosten_nicht_umlagefaehig',
+                'heizkosten',
+                'advance_total',
+                'final_balance'
+            ];
+        }
 
         for (const field of abrechnungFields) {
             const currentValue = currentBill.abrechnung?.[field] || 0;
@@ -421,6 +486,44 @@ router.post('/compare', auth, async (req, res) => {
 
     } catch (err) {
         console.error('Comparison Error:', err.message);
+        res.status(500).send('Server Error');
+    }
+});
+
+// @route   DELETE api/documents/:id/anomalies/:index
+// @desc    Remove an anomaly from a document's bill
+// @access  Private
+router.delete('/:id/anomalies/:index', auth, async (req, res) => {
+    try {
+        const docId = req.params.id;
+        const index = parseInt(req.params.index);
+
+        const bill = await Bill.findOne({ document: docId });
+        if (!bill) return res.status(404).json({ message: 'Bill not found' });
+
+        if (!bill.anomalies || index < 0 || index >= bill.anomalies.length) {
+            return res.status(400).json({ message: 'Invalid anomaly index' });
+        }
+
+        bill.anomalies.splice(index, 1);
+
+        // If no anomalies left, update status? Maybe not necessary, but good to check.
+        if (bill.anomalies.length === 0 && bill.status === 'error') {
+            bill.status = 'analyzed'; // Or 'reviewed'?
+        }
+
+        await bill.save();
+
+        // Return updated document with bill
+        const doc = await Document.findById(docId).lean();
+
+        // We need to fetch the updated bill again or construct it?
+        // Actually, we modified 'bill' object in memory (and saved).
+        // Return structured response as expected by frontend: { ...doc, bill }
+        res.json({ ...doc, bill });
+
+    } catch (err) {
+        console.error(err);
         res.status(500).send('Server Error');
     }
 });

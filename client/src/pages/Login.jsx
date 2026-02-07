@@ -15,8 +15,12 @@ const Login = () => {
         setLoading(true);
         setError('');
         try {
-            await login(formData.email, formData.password);
-            navigate('/dashboard');
+            const user = await login(formData.email, formData.password);
+            if (user && user.role === 'admin') {
+                navigate('/admin');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             setError('Login failed. Please check your credentials.');
         } finally {

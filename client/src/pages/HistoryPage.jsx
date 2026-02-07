@@ -36,9 +36,19 @@ const HistoryPage = () => {
             const validDocs = res.data.filter(doc => doc.bill && doc.bill.abrechnung);
             // Sort by date (extracted date or upload date)
             // Sort by date (extracted date or upload date)
+            const parseDate = (dateStr) => {
+                if (!dateStr) return new Date(0); // Epoch if missing
+                // Check format DD.MM.YYYY
+                if (typeof dateStr === 'string' && /^\d{2}\.\d{2}\.\d{4}/.test(dateStr)) {
+                    const [day, month, year] = dateStr.match(/(\d{2})\.(\d{2})\.(\d{4})/).slice(1);
+                    return new Date(`${year}-${month}-${day}`);
+                }
+                return new Date(dateStr);
+            };
+
             validDocs.sort((a, b) => {
-                const dateA = new Date(a.date || a.uploadDate);
-                const dateB = new Date(b.date || b.uploadDate);
+                const dateA = parseDate(a.date || a.uploadDate);
+                const dateB = parseDate(b.date || b.uploadDate);
                 return dateA - dateB;
             });
             setDocuments(validDocs);
@@ -47,10 +57,21 @@ const HistoryPage = () => {
         }
     };
 
+    // Helper for date parsing (reused)
+    const parseDateHelper = (dateStr) => {
+        if (!dateStr) return new Date();
+        if (typeof dateStr === 'string' && /^\d{2}\.\d{2}\.\d{4}/.test(dateStr)) {
+            const [day, month, year] = dateStr.match(/(\d{2})\.(\d{2})\.(\d{4})/).slice(1);
+            return new Date(`${year}-${month}-${day}`);
+        }
+        return new Date(dateStr);
+    };
+
     // Aggregate data for Chart
     const chartData = useMemo(() => {
         const labels = documents.map(doc => {
-            const dateStr = new Date(doc.date || doc.uploadDate).toLocaleDateString('de-DE');
+            const dateObj = parseDateHelper(doc.date || doc.uploadDate);
+            const dateStr = !isNaN(dateObj) ? dateObj.toLocaleDateString('de-DE') : 'Unbekannt';
             return `${doc.documentName.substring(0, 15)}... (${dateStr})`;
         });
 

@@ -72,20 +72,39 @@ const AnalysisPage = () => {
                                         <h2 className="text-slate-900 font-semibold">{selectedDoc.documentName}</h2>
                                     </div>
                                 </div>
-                                <button
-                                    onClick={() => setSelectedDoc(null)}
-                                    className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium text-slate-600 transition-colors"
-                                >
-                                    Neues Dokument scannen
-                                </button>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => setSelectedDoc(null)}
+                                        className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-medium text-slate-600 transition-colors"
+                                    >
+                                        Neues Dokument scannen
+                                    </button>
+                                    <button
+                                        onClick={async () => {
+                                            if (window.confirm('Möchten Sie dieses Dokument wirklich löschen?')) {
+                                                try {
+                                                    await axios.delete(`/api/documents/${selectedDoc._id}`);
+                                                    setSelectedDoc(null);
+                                                    window.location.href = '/analysis';
+                                                } catch (err) {
+                                                    console.error('Error deleting document', err);
+                                                    alert(`Fehler beim Löschen: ${err.response?.data?.message || err.message}`);
+                                                }
+                                            }
+                                        }}
+                                        className="px-4 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-sm font-medium text-red-600 transition-colors"
+                                    >
+                                        Löschen
+                                    </button>
+                                </div>
                             </div>
 
-                            <AnalysisResult document={selectedDoc} />
+                            <AnalysisResult document={selectedDoc} onUpdate={setSelectedDoc} />
                         </div>
                     )}
                 </div>
-            </main>
-        </div>
+            </main >
+        </div >
     );
 };
 

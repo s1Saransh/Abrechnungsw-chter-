@@ -9,6 +9,7 @@ dotenv.config();
 const authRoutes = require('./routes/auth');
 const documentRoutes = require('./routes/documents');
 const propertyRoutes = require('./routes/properties');
+const chatbotRoutes = require('./routes/chatbot');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,11 +28,22 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/abrechnun
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/properties', propertyRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
-// Basic Route
-app.get('/', (req, res) => {
-  res.send('Abrechnungswächter API is running');
-});
+// Serve static assets in production
+if (process.env.NODE_ENV === 'production') {
+  // Set static folder
+  app.use(express.static(path.join(__dirname, '../client/dist')));
+
+  app.get('*', (req, res) => {
+    res.sendFile(path.resolve(__dirname, '../client', 'dist', 'index.html'));
+  });
+} else {
+  // Basic Route
+  app.get('/', (req, res) => {
+    res.send('Abrechnungswächter API is running');
+  });
+}
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
