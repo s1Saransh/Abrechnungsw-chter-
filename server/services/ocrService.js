@@ -114,7 +114,10 @@ const processDocument = async (filePath) => {
 
 const convertPdfToImages = async (filePath) => {
     // console.log("Launching Puppeteer...");
-    const browser = await puppeteer.launch({ headless: "new" });
+    const browser = await puppeteer.launch({
+        headless: "new",
+        args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
     const page = await browser.newPage();
 
     // Read PDF as Base64 to pass to browser

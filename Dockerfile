@@ -40,7 +40,7 @@ COPY package.json ./
 
 # Copy server package.json and install
 COPY server/package.json ./server/
-RUN npm install --prefix server
+RUN npm install --prefix server --production
 
 # Copy client package.json and install
 COPY client/package.json ./client/
