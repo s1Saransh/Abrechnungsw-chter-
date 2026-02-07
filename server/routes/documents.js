@@ -35,6 +35,10 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
         return res.status(400).json({ message: 'No file uploaded' });
     }
 
+    // Get bill type from request (default to 'hausgeld')
+    const billType = req.body.billType || 'hausgeld';
+    console.log("Processing bill type:", billType);
+
     // Check for duplicate document
     const existingDoc = await Document.findOne({
         tenant: req.user.id,
@@ -80,7 +84,7 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
 
         let geminiResult = null;
         try {
-            geminiResult = await processGemini(extractionText);
+            geminiResult = await processGemini(extractionText, billType);
         } catch (geminiError) {
             console.error("Gemini Unified Extraction Failed:", geminiError.message);
         }

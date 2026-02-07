@@ -6,6 +6,15 @@ const FileUpload = ({ onUploadSuccess }) => {
     const [message, setMessage] = useState('');
     const [dragActive, setDragActive] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
+    const [billType, setBillType] = useState('hausgeld'); // Default to Hausgeldabrechnung
+
+    // Bill type options
+    const billTypes = [
+        { value: 'hausgeld', label: 'Hausgeldabrechnung', description: 'Wohneigentum Betriebskosten' },
+        { value: 'heizung', label: 'Heizkostenabrechnung', description: 'Heizung & Warmwasser' },
+        { value: 'energie', label: 'Energieabrechnung', description: 'Strom, Gas, Wasser' },
+        { value: 'nebenkosten', label: 'Nebenkostenabrechnung', description: 'Miet-Nebenkosten' }
+    ];
 
     const handleDrag = (e) => {
         e.preventDefault();
@@ -38,6 +47,7 @@ const FileUpload = ({ onUploadSuccess }) => {
         setSelectedFile(file);
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('billType', billType); // Send bill type to backend
 
         setUploading(true);
         setMessage('');
@@ -63,11 +73,38 @@ const FileUpload = ({ onUploadSuccess }) => {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Dokument hochladen</h3>
 
+            {/* Bill Type Selector */}
+            <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Abrechnungstyp auswählen
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                    {billTypes.map((type) => (
+                        <button
+                            key={type.value}
+                            type="button"
+                            onClick={() => setBillType(type.value)}
+                            className={`p-3 rounded-lg border-2 text-left transition-all ${billType === type.value
+                                    ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200'
+                                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                                }`}
+                        >
+                            <span className={`block font-medium ${billType === type.value ? 'text-blue-700' : 'text-gray-900'}`}>
+                                {type.label}
+                            </span>
+                            <span className="block text-xs text-gray-500 mt-0.5">
+                                {type.description}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            </div>
+
             <form onDragEnter={handleDrag} onSubmit={(e) => e.preventDefault()}>
                 <div
                     className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-all ${dragActive
-                            ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-300 hover:border-gray-400 bg-gray-50'
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-300 hover:border-gray-400 bg-gray-50'
                         }`}
                     onDragEnter={handleDrag}
                     onDragLeave={handleDrag}
@@ -131,8 +168,8 @@ const FileUpload = ({ onUploadSuccess }) => {
             {/* Success/Error Message */}
             {message && !uploading && (
                 <div className={`mt-4 p-4 rounded-lg ${message.includes('Fehler')
-                        ? 'bg-red-50 border border-red-200 text-red-700'
-                        : 'bg-green-50 border border-green-200 text-green-700'
+                    ? 'bg-red-50 border border-red-200 text-red-700'
+                    : 'bg-green-50 border border-green-200 text-green-700'
                     }`}>
                     <p className="text-sm font-medium">{message}</p>
                 </div>

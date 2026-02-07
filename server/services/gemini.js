@@ -3,55 +3,17 @@ require('dotenv').config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
-const processGemini = async (text, promptType = 'summary') => {
-  try {
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-
-    let promptText = `You are an expert Real Estate Auditor. Your task is to perform a rigorous mathematical audit of German "Hausgeldabrechnungen" (Property Management Statements) and return a structured JSON object.
-
-### CRITICAL: EXTRACT TENANT'S SHARE, NOT BUILDING TOTALS
-There are TWO document formats. Both have a "Gesamtkosten" or "Objekt gesamt" column (building totals) and an "Ihr Anteil" column (tenant's share).
-**ALWAYS EXTRACT VALUES FROM THE "IHR ANTEIL" COLUMN** - this is the tenant's actual cost, NOT the building total.
-
-Example:
-- Wrong: Gesamtkosten = 37.262,48 € (this is the whole building)
-- Correct: Ihr Anteil = 1.996,85 € (this is what the tenant pays)
-
-### FORMAT DETECTION:
-1. **2015_Style**: Columns "Gesamtkosten" | "Ihr Anteil" - Extract from "Ihr Anteil"
-2. **2023_Style**: Columns "Objekt gesamt" | "Ihr Anteil" - Extract from "Ihr Anteil"
-
-### AUDIT LOGIC & DEFINITIONS:
-1.  **Balance Interpretation**: 
-    - A negative balance (e.g., -202,55 € or -756,76 €) or labels like "Guthaben," "Erstattung," or "Überdeckung" indicate an excess payment that must be REFUNDED to the owner.
-    - A positive balance or the label "Nachzahlung" indicates a debt (additional payment) owed by the owner.
-2.  **Planning Discrepancies**: Compare the "Plan/Soll" (Economic Plan/EWP) against "Actual/Ist" (Paid). If the Plan/Soll lists 0,00 € for a category (like heating) but actual costs were incurred and paid, flag this as a planning discrepancy.
-3.  **Proportional Verification**: On the detailed cost page, verify calculations using the tenant's share formula.
-4.  **Formatting Check**: Flag instances where decimal points are used incorrectly in a German context.
-5.  **ANTEIL CONSISTENCY CHECK (CRITICAL)**: 
-    - Look at the "Ihr Anteil" or "Einheit" column showing the tenant's unit share (e.g., "1 Einh.", "1/16", "63,00 MEA").
-    - For rows using "Einheit" distribution, the tenant's share should be CONSISTENT (e.g., always "1 Einh." if there are 16 units).
-    - If a row shows "Ihr Anteil = 1" but it should be different based on the "Gesamteinheiten" (total units), FLAG THIS AS AN ERROR.
-    - Example ERROR: If Gesamteinheiten = 16 and Ihr Anteil shows "1" instead of "1/16", this is WRONG.
-    - Also flag if the unit share differs unexpectedly between similar cost categories (e.g., most show "1 Einh." but one shows "0,00 EUR").
-
-### JSON STRUCTURE REQUIREMENTS:
-Return ONLY a valid JSON object with the following keys:
-- "document_info": Format version (2015_Style or 2023_Style) and owner/manager names.
-- "first_page_costs": Raw extraction of the summary table.
-- "errors_found": Array of mathematical or logic errors (mismatch in distribution or planning).
-- "abrechnung_database": Strictly numerical float values - ALWAYS FROM "IHR ANTEIL" COLUMN.
-
+// Type-specific prompts for different bill types
+const getPromptForBillType = (billType) => {
+  const baseStructure = `
 ### JSON STRUCTURE (EXACT):
 {
   "document_info": {
     "format_version": "string",
     "verwalter": "string",
     "eigentuemer": "string",
-    "unit_location": "string"
-  },
-  "first_page_costs": {
-    "description": "amount_string"
+    "unit_location": "string",
+    "bill_type": "${billType}"
   },
   "errors_found": [
     {
@@ -69,16 +31,102 @@ Return ONLY a valid JSON object with the following keys:
     "advance_total": 0.00,
     "final_balance": 0.00
   }
-}
+}`;
 
-### EXTRACTION RULES FOR abrechnung_database:
-- **IMPORTANT**: All values must be from the "Ihr Anteil" column, NOT "Objekt gesamt" or "Gesamtkosten"
-- \`betriebskosten_umlagefaehig\`: Tenant's share of "Summe umlagefähig (Mieter)" or similar
-- \`betriebskosten_nicht_umlagefaehig\`: Tenant's share of "Summe nicht umlagefähig (Mieter)" or similar
-- \`heizkosten\`: Tenant's share of heating costs (Heizkosten, Warmwasser)
-- \`advance_total\`: The sum of ALL prepayments (HG-Vorschuss Soll) - this is what tenant already paid
-- \`final_balance\`: Use a negative float for refunds (Guthaben/Überdeckung) and a positive float for debts (Nachzahlung)
-- No currency symbols in the values.`;
+  switch (billType) {
+    case 'heizung':
+      return `You are an expert Heating Cost Auditor. Your task is to audit German "Heizkostenabrechnung" (Heating Cost Statements) and detect anomalies.
+
+### HEATING BILL SPECIFIC CHECKS:
+1. **Verbrauchsberechnung (Consumption Calculation)**: Verify that kWh × Preis pro Einheit = Gesamtkosten
+2. **Warmwasseranteil**: Check if hot water is calculated separately (usually 30% Grundkosten, 70% Verbrauch)
+3. **Verteilerschlüssel**: Verify the distribution key (Miteigentumsanteil, Wohnfläche, or Verbrauchseinheiten)
+4. **Ablesewerte**: Check meter readings (Anfang vs Ende) if available
+5. **Energiepreise**: Flag unusual price increases compared to typical market rates
+6. **Umlageschlüssel**: Verify 50/30% Grundkosten to 50/70% Verbrauchskosten split
+
+### COMMON HEATING BILL ANOMALIES TO FLAG:
+- Consumption doesn't match meter readings
+- Price per kWh is unusually high (>0.15€/kWh for gas, >0.35€/kWh for electricity)
+- Distribution key used inconsistently
+- Warm water calculation errors
+- Missing adjustments for vacancy periods
+
+${baseStructure}
+
+Return ONLY valid JSON.`;
+
+    case 'energie':
+      return `You are an expert Energy Bill Auditor. Your task is to audit German "Energieabrechnungen" (Electricity, Gas, Water bills) and detect anomalies.
+
+### ENERGY BILL SPECIFIC CHECKS:
+1. **Zählerstandsprüfung (Meter Reading Check)**: Verify (End reading - Start reading) × Price = Total
+2. **Grundgebühr**: Check if base fees are correctly applied
+3. **Arbeitspreis**: Verify consumption charges per kWh/m³
+4. **Steuern und Abgaben**: Check if taxes and levies are correctly calculated
+5. **Abschlagszahlungen**: Verify advance payments match the statement
+
+### COMMON ENERGY ANOMALIES TO FLAG:
+- Meter readings don't match consumption
+- Price per unit significantly differs from market average
+- Double-charged fees
+- Missing credits for overpayments
+- Unusual spikes in consumption
+
+${baseStructure}
+
+Return ONLY valid JSON.`;
+
+    case 'nebenkosten':
+      return `You are an expert Rental Operating Costs Auditor. Your task is to audit German "Nebenkostenabrechnung" (Tenant Operating Cost Statements) and detect anomalies.
+
+### RENTAL NEBENKOSTEN SPECIFIC CHECKS:
+1. **Umlagefähigkeit**: Verify only legally allowed costs are charged (§556 BGB)
+2. **Verteilerschlüssel**: Check if distribution keys are consistent and fair
+3. **Abrechnungszeitraum**: Verify the billing period is exactly 12 months
+4. **Vorauszahlungen**: Check if advance payments are correctly credited
+5. **Nicht umlagefähige Kosten**: Flag any non-apportionable costs being charged
+
+### COMMON NEBENKOSTEN ANOMALIES TO FLAG:
+- Repair costs (Reparaturen) charged as operating costs
+- Administrative costs exceeding typical limits
+- Vacancy costs charged to tenants
+- Incorrect square meter calculations
+- Missing cost documentation
+
+${baseStructure}
+
+Return ONLY valid JSON.`;
+
+    default: // hausgeld
+      return `You are an expert Real Estate Auditor. Your task is to perform a rigorous mathematical audit of German "Hausgeldabrechnungen" (Property Management Statements) and return a structured JSON object.
+
+### CRITICAL: EXTRACT TENANT'S SHARE, NOT BUILDING TOTALS
+There are TWO document formats. Both have a "Gesamtkosten" or "Objekt gesamt" column (building totals) and an "Ihr Anteil" column (tenant's share).
+**ALWAYS EXTRACT VALUES FROM THE "IHR ANTEIL" COLUMN** - this is the tenant's actual cost, NOT the building total.
+
+### FORMAT DETECTION:
+1. **2015_Style**: Columns "Gesamtkosten" | "Ihr Anteil" - Extract from "Ihr Anteil"
+2. **2023_Style**: Columns "Objekt gesamt" | "Ihr Anteil" - Extract from "Ihr Anteil"
+
+### AUDIT LOGIC & DEFINITIONS:
+1. **Balance Interpretation**: Negative = Guthaben (refund), Positive = Nachzahlung (debt)
+2. **Planning Discrepancies**: Compare Plan/Soll vs Actual/Ist
+3. **Proportional Verification**: Verify cost distributions
+4. **Anteil Consistency**: Check if "Ihr Anteil" values are consistent
+
+${baseStructure}
+
+Return ONLY valid JSON.`;
+  }
+};
+
+const processGemini = async (text, billType = 'hausgeld') => {
+  try {
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+
+    const promptText = getPromptForBillType(billType);
+    console.log("Using prompt for bill type:", billType);
 
     const fullPrompt = `${promptText}
 
