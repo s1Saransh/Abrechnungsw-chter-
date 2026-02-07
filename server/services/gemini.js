@@ -80,21 +80,30 @@ const getPromptForBillType = (billType) => {
     case 'heizung':
       return `You are an expert Heating Cost Auditor. Your task is to audit German "Heizkostenabrechnung" (Heating Cost Statements) and detect anomalies.
 
+### CRITICAL: ONLY REPORT ACTUAL ERRORS
+The "errors_found" array should ONLY contain ACTUAL ERRORS or PROBLEMS.
+DO NOT include:
+- Successful verifications ("calculation is correct")
+- Confirmations that values are reasonable
+- Standard procedures that are working as expected
+ONLY include items where something is WRONG, INCORRECT, or SUSPICIOUS.
+
 ### HEATING BILL SPECIFIC CHECKS:
 1. **Verbrauchsberechnung (Consumption Calculation)**: Verify that kWh × Preis pro Einheit = Gesamtkosten
 2. **Warmwasseranteil**: Check if hot water is calculated separately (usually 30% Grundkosten, 70% Verbrauch)
 3. **Verteilerschlüssel**: Verify the distribution key (Miteigentumsanteil, Wohnfläche, or Verbrauchseinheiten)
 4. **Ablesewerte**: Check meter readings (Anfang vs Ende) if available
-5. **Energiepreise**: Flag unusual price increases compared to typical market rates
+5. **Energiepreise**: Flag unusual price increases compared to typical market rates (>0.15€/kWh for gas is HIGH)
 6. **Umlageschlüssel**: Verify 30% Grundkosten to 70% Verbrauchskosten split
 
-### COMMON HEATING BILL ANOMALIES TO FLAG:
-- Consumption doesn't match meter readings
+### ONLY FLAG THESE AS ERRORS:
+- Calculations that DON'T add up correctly
 - Price per kWh is unusually high (>0.15€/kWh for gas, >0.35€/kWh for electricity)
-- Distribution key used inconsistently
-- Warm water calculation errors
-- Missing adjustments for vacancy periods
-- 30/70 split calculation errors
+- Meter readings that don't match consumption
+- 30/70 split that is NOT 30/70
+- Missing or incorrect values
+
+If everything checks out correctly, return an EMPTY errors_found array: []
 
 ${heizungStructure}
 
