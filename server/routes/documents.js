@@ -131,7 +131,8 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                     tenant: req.user.id,
                     abrechnung: billData,
                     document_info: geminiResult.document_info, // Save new document info
-                    anomalies: geminiResult.errors_found || [] // Map new errors structure
+                    anomalies: geminiResult.errors_found || [], // Map new errors structure
+                    billType: billType // Store the bill type for comparison
                 };
 
                 // Mapping to likely Schema fields (based on previous code)
@@ -149,11 +150,15 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                     // ==========================================
                     // AUTOMATIC YEAR-OVER-YEAR COMPARISON
                     // ==========================================
-                    // Find the most recent previous bill for this tenant
+                    // Find the most recent previous bill for this tenant OF THE SAME TYPE
                     const previousBill = await Bill.findOne({
                         tenant: req.user.id,
-                        _id: { $ne: savedBill._id } // Exclude current bill
+                        _id: { $ne: savedBill._id }, // Exclude current bill
+                        billType: billType // Only compare with same bill type
                     }).sort({ createdAt: -1 }).lean();
+
+                    console.log(`Looking for previous ${billType} bill for comparison...`);
+                    console.log(`Found previous bill:`, previousBill ? previousBill._id : 'None');
 
                     if (previousBill && previousBill.abrechnung && billData) {
                         console.log("--------------------------------------------------");

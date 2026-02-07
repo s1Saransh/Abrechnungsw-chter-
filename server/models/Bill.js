@@ -23,6 +23,11 @@ const BillSchema = new mongoose.Schema({
         enum: ['pending', 'analyzed', 'reviewed', 'error'],
         default: 'pending'
     },
+    billType: {
+        type: String,
+        enum: ['hausgeld', 'heizung', 'energie', 'nebenkosten'],
+        default: 'hausgeld'
+    },
     document_info: {
         format_version: String,
         verwalter: String,

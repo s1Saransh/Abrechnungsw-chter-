@@ -86,7 +86,9 @@ DO NOT include:
 - Successful verifications ("calculation is correct")
 - Confirmations that values are reasonable
 - Standard procedures that are working as expected
-ONLY include items where something is WRONG, INCORRECT, or SUSPICIOUS.
+- **ROUNDING DIFFERENCES less than 1€ or 1%** (these are normal and acceptable)
+
+ONLY include items where something is SIGNIFICANTLY WRONG (difference > 1€ AND > 1%).
 
 ### HEATING BILL SPECIFIC CHECKS:
 1. **Verbrauchsberechnung (Consumption Calculation)**: Verify that kWh × Preis pro Einheit = Gesamtkosten
@@ -96,14 +98,14 @@ ONLY include items where something is WRONG, INCORRECT, or SUSPICIOUS.
 5. **Energiepreise**: Flag unusual price increases compared to typical market rates (>0.15€/kWh for gas is HIGH)
 6. **Umlageschlüssel**: Verify 30% Grundkosten to 70% Verbrauchskosten split
 
-### ONLY FLAG THESE AS ERRORS:
-- Calculations that DON'T add up correctly
+### ONLY FLAG THESE AS ERRORS (if difference > 1€ AND > 1%):
+- Calculations that DON'T add up correctly by more than 1€
 - Price per kWh is unusually high (>0.15€/kWh for gas, >0.35€/kWh for electricity)
-- Meter readings that don't match consumption
-- 30/70 split that is NOT 30/70
+- Meter readings that don't match consumption by significant amounts
+- 30/70 split that is significantly different from 30/70
 - Missing or incorrect values
 
-If everything checks out correctly, return an EMPTY errors_found array: []
+If everything checks out correctly (within normal rounding tolerance), return an EMPTY errors_found array: []
 
 ${heizungStructure}
 
