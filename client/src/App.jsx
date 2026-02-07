@@ -10,6 +10,7 @@ import AnalysisPage from './pages/AnalysisPage';
 import HistoryPage from './pages/HistoryPage';
 import PropertiesPage from './pages/PropertiesPage';
 import ComparisonPage from './pages/ComparisonPage';
+import AdminChatbot from './components/AdminChatbot';
 
 const PrivateRoute = ({ children }) => {
     const { user, loading } = useContext(AuthContext);
@@ -33,8 +34,6 @@ const PrivateRoute = ({ children }) => {
 
     return children;
 };
-
-import AdminChatbot from './components/AdminChatbot';
 
 const GlobalChatbot = () => {
     const { user } = useContext(AuthContext);
@@ -114,6 +113,5 @@ function App() {
         </AuthProvider>
     );
 }
-
 
 export default App;

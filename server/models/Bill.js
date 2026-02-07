@@ -39,7 +39,13 @@ const BillSchema = new mongoose.Schema({
         reported: String,
         correct: String,
         description: String,
-        page: Number
+        page: Number,
+        // Legacy fields for backwards compatibility
+        kostenart: String,
+        message: String,
+        expected: Number,
+        actual: Number,
+        type: { type: String, enum: ['ERROR', 'WARNING'] }
     }],
     abrechnung: {
         // Heizkosten specific fields
@@ -74,7 +80,7 @@ const BillSchema = new mongoose.Schema({
             ihr_anteil: Number,
             ihr_kostenanteil: Number
         }],
-        umlagefaehige_kosten_zwischensumme: { type: Number, default: 0.00 }, // NEW
+        umlagefaehige_kosten_zwischensumme: { type: Number, default: 0.00 },
         nicht_umlagefaehige_kosten: [{
             kostenart: String,
             gesamtkosten: Number,
@@ -83,7 +89,7 @@ const BillSchema = new mongoose.Schema({
             ihr_anteil: Number,
             ihr_kostenanteil: Number
         }],
-        nicht_umlagefaehige_kosten_zwischensumme: { type: Number, default: 0.00 }, // NEW
+        nicht_umlagefaehige_kosten_zwischensumme: { type: Number, default: 0.00 },
         einnahmen: [{
             art: String,
             gesamtertrag: Number,
@@ -92,7 +98,7 @@ const BillSchema = new mongoose.Schema({
             ihr_anteil: Number,
             ihr_betrag: Number
         }],
-        einnahmen_zwischensumme: { type: Number, default: 0.00 } // NEW
+        einnahmen_zwischensumme: { type: Number, default: 0.00 }
     },
     heizkosten: {
         heizkostenaufstellung: {
@@ -107,19 +113,6 @@ const BillSchema = new mongoose.Schema({
         }],
         ihr_heizkostenanteil_gesamt: { type: Number, default: 0.00 }
     },
-    anomalies: [{
-        item: String,           // Gemini returns "item" for the cost category
-        description: String,    // Gemini returns "description" for error explanation
-        reported: String,       // Gemini returns "reported" for the value in document
-        correct: String,        // Gemini returns "correct" for the expected value
-        page: Number,           // Page number where error was found
-        // Legacy fields for backwards compatibility
-        kostenart: String,
-        message: String,
-        expected: Number,
-        actual: Number,
-        type: { type: String, enum: ['ERROR', 'WARNING'] }
-    }],
     yearOverYearAnalysis: [{
         category: String,
         previousYear: Number,

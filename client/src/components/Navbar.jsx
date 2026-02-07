@@ -29,7 +29,6 @@ const Navbar = () => {
                         </div>
                         <span className="text-lg font-bold text-slate-800 tracking-wide">Abrechnungswächter</span>
                     </Link>
-
                     {/* Main Navigation Links */}
                     <div className="hidden md:flex items-center space-x-1 bg-slate-100 p-1 rounded-full border border-slate-200">
                         {user?.role === 'admin' ? (
@@ -121,7 +120,6 @@ const Navbar = () => {
                             </>
                         )}
                     </div>
-
                     {/* User Profile */}
                     <div className="flex items-center gap-4">
                         <div className="hidden md:block text-right">
