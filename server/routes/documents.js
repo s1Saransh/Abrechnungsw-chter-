@@ -163,14 +163,29 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                         const currentAbrechnung = billData;
                         const previousAbrechnung = previousBill.abrechnung;
 
-                        // Compare all numeric fields in abrechnung
-                        const fieldsToCompare = [
-                            'betriebskosten_umlagefaehig',
-                            'betriebskosten_nicht_umlagefaehig',
-                            'heizkosten',
-                            'advance_total',
-                            'final_balance'
-                        ];
+                        // Compare fields based on bill type
+                        let fieldsToCompare;
+                        if (billType === 'heizung') {
+                            // Heizkosten-specific fields
+                            fieldsToCompare = [
+                                'heizkosten_gesamt',
+                                'grundkosten',
+                                'verbrauchskosten',
+                                'warmwasserkosten',
+                                'verbrauchseinheiten',
+                                'final_balance'
+                            ];
+                            console.log("Using Heizkosten comparison fields");
+                        } else {
+                            // Default: Hausgeld/Nebenkosten fields
+                            fieldsToCompare = [
+                                'betriebskosten_umlagefaehig',
+                                'betriebskosten_nicht_umlagefaehig',
+                                'heizkosten',
+                                'advance_total',
+                                'final_balance'
+                            ];
+                        }
 
                         for (const field of fieldsToCompare) {
                             const prevValue = parseFloat(previousAbrechnung[field]) || 0;

@@ -5,7 +5,8 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Type-specific prompts for different bill types
 const getPromptForBillType = (billType) => {
-  const baseStructure = `
+  // Base structure for Hausgeld/Nebenkosten
+  const hausgeldStructure = `
 ### JSON STRUCTURE (EXACT):
 {
   "document_info": {
@@ -33,6 +34,48 @@ const getPromptForBillType = (billType) => {
   }
 }`;
 
+  // Heizkosten-specific structure
+  const heizungStructure = `
+### JSON STRUCTURE (EXACT):
+{
+  "document_info": {
+    "format_version": "string",
+    "verwalter": "string",
+    "eigentuemer": "string",
+    "unit_location": "string",
+    "bill_type": "heizung",
+    "abrechnungszeitraum": "string"
+  },
+  "errors_found": [
+    {
+      "item": "string",
+      "reported": "string",
+      "correct": "string",
+      "description": "string",
+      "page": integer
+    }
+  ],
+  "abrechnung_database": {
+    "heizkosten_gesamt": 0.00,
+    "grundkosten": 0.00,
+    "verbrauchskosten": 0.00,
+    "warmwasserkosten": 0.00,
+    "verbrauchseinheiten": 0.00,
+    "preis_pro_einheit": 0.00,
+    "advance_total": 0.00,
+    "final_balance": 0.00
+  }
+}
+
+### EXTRACTION RULES FOR HEIZKOSTEN:
+- "heizkosten_gesamt": Total heating costs ("Ihre Heizkosten" or "Ihr Anteil an den Gesamtkosten")
+- "grundkosten": 30% base costs (look for "30% Grundkosten")
+- "verbrauchskosten": 70% consumption costs (look for "70% Verbrauchskosten")
+- "warmwasserkosten": Hot water costs if separate
+- "verbrauchseinheiten": Consumption units (from "Ihre Einheiten" or meter readings)
+- "preis_pro_einheit": Price per unit (usually calculated from Verbrauchskosten / Einheiten)
+- "final_balance": The total amount the tenant pays (usually same as heizkosten_gesamt for standalone Heizkosten bills)`;
+
   switch (billType) {
     case 'heizung':
       return `You are an expert Heating Cost Auditor. Your task is to audit German "Heizkostenabrechnung" (Heating Cost Statements) and detect anomalies.
@@ -43,7 +86,7 @@ const getPromptForBillType = (billType) => {
 3. **Verteilerschlüssel**: Verify the distribution key (Miteigentumsanteil, Wohnfläche, or Verbrauchseinheiten)
 4. **Ablesewerte**: Check meter readings (Anfang vs Ende) if available
 5. **Energiepreise**: Flag unusual price increases compared to typical market rates
-6. **Umlageschlüssel**: Verify 50/30% Grundkosten to 50/70% Verbrauchskosten split
+6. **Umlageschlüssel**: Verify 30% Grundkosten to 70% Verbrauchskosten split
 
 ### COMMON HEATING BILL ANOMALIES TO FLAG:
 - Consumption doesn't match meter readings
@@ -51,8 +94,9 @@ const getPromptForBillType = (billType) => {
 - Distribution key used inconsistently
 - Warm water calculation errors
 - Missing adjustments for vacancy periods
+- 30/70 split calculation errors
 
-${baseStructure}
+${heizungStructure}
 
 Return ONLY valid JSON.`;
 
@@ -73,7 +117,7 @@ Return ONLY valid JSON.`;
 - Missing credits for overpayments
 - Unusual spikes in consumption
 
-${baseStructure}
+${hausgeldStructure}
 
 Return ONLY valid JSON.`;
 
@@ -94,7 +138,7 @@ Return ONLY valid JSON.`;
 - Incorrect square meter calculations
 - Missing cost documentation
 
-${baseStructure}
+${hausgeldStructure}
 
 Return ONLY valid JSON.`;
 
@@ -115,7 +159,7 @@ There are TWO document formats. Both have a "Gesamtkosten" or "Objekt gesamt" co
 3. **Proportional Verification**: Verify cost distributions
 4. **Anteil Consistency**: Check if "Ihr Anteil" values are consistent
 
-${baseStructure}
+${hausgeldStructure}
 
 Return ONLY valid JSON.`;
   }
