@@ -94,6 +94,12 @@ const BillSchema = new mongoose.Schema({
         ihr_heizkostenanteil_gesamt: { type: Number, default: 0.00 }
     },
     anomalies: [{
+        item: String,           // Gemini returns "item" for the cost category
+        description: String,    // Gemini returns "description" for error explanation
+        reported: String,       // Gemini returns "reported" for the value in document
+        correct: String,        // Gemini returns "correct" for the expected value
+        page: Number,           // Page number where error was found
+        // Legacy fields for backwards compatibility
         kostenart: String,
         message: String,
         expected: Number,

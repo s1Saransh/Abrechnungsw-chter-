@@ -72,7 +72,15 @@ ${text}
     // Cleanup markdown formatting if present
     const jsonString = textResponse.replace(/^```json\n|\n```$/g, '').trim();
 
-    return JSON.parse(jsonString);
+    const parsed = JSON.parse(jsonString);
+
+    // Debug log to see what Gemini returned
+    console.log("--------------------------------------------------");
+    console.log("GEMINI RESPONSE:");
+    console.log("errors_found:", JSON.stringify(parsed.errors_found, null, 2));
+    console.log("--------------------------------------------------");
+
+    return parsed;
 
   } catch (error) {
     console.error("Gemini Extraction Error:", error);

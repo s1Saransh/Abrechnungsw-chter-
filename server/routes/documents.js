@@ -141,6 +141,80 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                     const newBill = new Bill(billPayload);
                     savedBill = await newBill.save();
                     responsePayload.bill = savedBill;
+
+                    // ==========================================
+                    // AUTOMATIC YEAR-OVER-YEAR COMPARISON
+                    // ==========================================
+                    // Find the most recent previous bill for this tenant
+                    const previousBill = await Bill.findOne({
+                        tenant: req.user.id,
+                        _id: { $ne: savedBill._id } // Exclude current bill
+                    }).sort({ createdAt: -1 }).lean();
+
+                    if (previousBill && previousBill.abrechnung && billData) {
+                        console.log("--------------------------------------------------");
+                        console.log("AUTO-COMPARING with previous bill:", previousBill._id);
+
+                        const yearOverYearAnalysis = [];
+                        const currentAbrechnung = billData;
+                        const previousAbrechnung = previousBill.abrechnung;
+
+                        // Compare all numeric fields in abrechnung
+                        const fieldsToCompare = [
+                            'betriebskosten_umlagefaehig',
+                            'betriebskosten_nicht_umlagefaehig',
+                            'heizkosten',
+                            'advance_total',
+                            'final_balance'
+                        ];
+
+                        for (const field of fieldsToCompare) {
+                            const prevValue = parseFloat(previousAbrechnung[field]) || 0;
+                            const currValue = parseFloat(currentAbrechnung[field]) || 0;
+
+                            // Skip if both values are 0 or very small
+                            if (Math.abs(prevValue) < 0.01 && Math.abs(currValue) < 0.01) continue;
+
+                            // Calculate deviation percentage
+                            let deviationPercent = 0;
+                            if (prevValue !== 0) {
+                                deviationPercent = ((currValue - prevValue) / Math.abs(prevValue)) * 100;
+                            } else if (currValue !== 0) {
+                                deviationPercent = 100; // New cost appeared
+                            }
+
+                            const flagged = Math.abs(deviationPercent) > 10;
+
+                            yearOverYearAnalysis.push({
+                                category: field.replace(/_/g, ' '),
+                                previousYear: prevValue,
+                                currentYear: currValue,
+                                deviationPercent: Math.round(deviationPercent * 100) / 100,
+                                flagged
+                            });
+
+                            if (flagged) {
+                                console.log(`⚠️ FLAGGED: ${field} - ${deviationPercent.toFixed(1)}% deviation`);
+                            }
+                        }
+
+                        // Update the saved bill with comparison results
+                        if (yearOverYearAnalysis.length > 0) {
+                            savedBill = await Bill.findByIdAndUpdate(
+                                savedBill._id,
+                                { yearOverYearAnalysis },
+                                { new: true }
+                            );
+                            responsePayload.bill = savedBill;
+                            responsePayload.yearOverYearComparison = yearOverYearAnalysis;
+                            console.log("Year-over-year analysis saved:", yearOverYearAnalysis.length, "categories compared");
+                        }
+                        console.log("--------------------------------------------------");
+                    } else {
+                        console.log("No previous bill found for comparison (first bill for this tenant)");
+                    }
+                    // ==========================================
+
                 } catch (saveErr) {
                     console.error("Error saving bill to DB:", saveErr);
                     responsePayload.errors.push("Database error saving bill details.");

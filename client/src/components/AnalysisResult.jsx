@@ -16,7 +16,7 @@ const AnalysisResult = ({ document }) => {
         );
     }
 
-    const { abrechnung, betriebskosten, heizkosten, anomalies, document_info } = bill;
+    const { abrechnung, betriebskosten, heizkosten, anomalies, document_info, yearOverYearAnalysis } = bill;
 
     return (
         <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
@@ -59,11 +59,13 @@ const AnalysisResult = ({ document }) => {
                             {anomalies.map((ano, idx) => (
                                 <div key={idx} className="flex items-start text-sm text-red-700 bg-white p-3 rounded border border-red-100 shadow-sm">
                                     <div className="flex-1">
-                                        <span className="font-bold block text-red-800">{ano.item}:</span>
-                                        <span className="block mb-1">{ano.description}</span>
-                                        <div className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded inline-block border border-red-200">
-                                            <span className="font-semibold">Gemeldet:</span> {ano.reported} <span className="mx-1">|</span> <span className="font-semibold">Korrekt:</span> {ano.correct}
-                                        </div>
+                                        <span className="font-bold block text-red-800">{ano.item || ano.kostenart || 'Fehler'}:</span>
+                                        <span className="block mb-1">{ano.description || ano.message || 'Keine Beschreibung'}</span>
+                                        {(ano.reported || ano.correct || ano.expected || ano.actual) && (
+                                            <div className="text-xs bg-red-100 text-red-800 px-2 py-1 rounded inline-block border border-red-200">
+                                                <span className="font-semibold">Gemeldet:</span> {ano.reported || ano.expected || 'N/A'} <span className="mx-1">|</span> <span className="font-semibold">Korrekt:</span> {ano.correct || ano.actual || 'N/A'}
+                                            </div>
+                                        )}
                                     </div>
                                     {ano.page && <span className="text-xs text-gray-400 ml-2">Seite {ano.page}</span>}
                                 </div>
@@ -80,6 +82,44 @@ const AnalysisResult = ({ document }) => {
                         <div>
                             <h4 className="text-lg font-semibold text-green-800">Alles in Ordnung!</h4>
                             <p className="text-green-700 text-sm">Keine Auffälligkeiten in dieser Abrechnung gefunden.</p>
+                        </div>
+                    </div>
+                )}
+
+                {/* 1.5 Year-over-Year Comparison Section */}
+                {yearOverYearAnalysis && yearOverYearAnalysis.length > 0 && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
+                        <div className="px-4 py-3 bg-blue-100/50 border-b border-blue-200 flex items-center">
+                            <svg className="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <h4 className="font-semibold text-blue-800">Jahresvergleich (automatisch)</h4>
+                        </div>
+                        <div className="p-4">
+                            <table className="w-full text-sm">
+                                <thead>
+                                    <tr className="text-left text-blue-700">
+                                        <th className="pb-2 font-semibold">Kategorie</th>
+                                        <th className="pb-2 font-semibold text-right">Vorjahr</th>
+                                        <th className="pb-2 font-semibold text-right">Aktuell</th>
+                                        <th className="pb-2 font-semibold text-right">Abweichung</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {yearOverYearAnalysis.map((item, idx) => (
+                                        <tr key={idx} className={`border-t border-blue-100 ${item.flagged ? 'bg-orange-50' : ''}`}>
+                                            <td className="py-2 capitalize">{item.category}</td>
+                                            <td className="py-2 text-right font-mono">{item.previousYear?.toFixed(2)} €</td>
+                                            <td className="py-2 text-right font-mono">{item.currentYear?.toFixed(2)} €</td>
+                                            <td className={`py-2 text-right font-mono font-bold ${item.flagged ? (item.deviationPercent > 0 ? 'text-red-600' : 'text-green-600') : 'text-gray-600'}`}>
+                                                {item.deviationPercent > 0 ? '+' : ''}{item.deviationPercent?.toFixed(1)}%
+                                                {item.flagged && <span className="ml-1">⚠️</span>}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            <p className="text-xs text-blue-600 mt-3">⚠️ = Abweichung größer als 10% zum Vorjahr</p>
                         </div>
                     </div>
                 )}
