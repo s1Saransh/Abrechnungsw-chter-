@@ -59,6 +59,24 @@ const Navbar = () => {
                         >
                             Analyse
                         </Link>
+                        <Link
+                            to="/properties"
+                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/properties')
+                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                }`}
+                        >
+                            Immobilien
+                        </Link>
+                        <Link
+                            to="/comparison"
+                            className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${isActive('/comparison')
+                                ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/50'
+                                }`}
+                        >
+                            Vergleich
+                        </Link>
                     </div>
 
                     {/* User Profile */}

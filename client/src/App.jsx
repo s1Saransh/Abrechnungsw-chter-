@@ -7,6 +7,8 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import AnalysisPage from './pages/AnalysisPage';
 import HistoryPage from './pages/HistoryPage';
+import PropertiesPage from './pages/PropertiesPage';
+import ComparisonPage from './pages/ComparisonPage';
 
 const PrivateRoute = ({ children }) => {
     const { user, loading } = useContext(AuthContext);
@@ -50,6 +52,22 @@ function App() {
                         element={
                             <PrivateRoute>
                                 <AnalysisPage />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/properties"
+                        element={
+                            <PrivateRoute>
+                                <PropertiesPage />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/comparison"
+                        element={
+                            <PrivateRoute>
+                                <ComparisonPage />
                             </PrivateRoute>
                         }
                     />

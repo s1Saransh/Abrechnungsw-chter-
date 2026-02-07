@@ -20,6 +20,10 @@ const UserSchema = new mongoose.Schema({
         enum: ['tenant', 'admin', 'property_manager'],
         default: 'tenant'
     },
+    properties: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Property'
+    }],
     createdAt: {
         type: Date,
         default: Date.now
