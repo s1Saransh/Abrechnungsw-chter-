@@ -28,6 +28,12 @@ Example:
 2.  **Planning Discrepancies**: Compare the "Plan/Soll" (Economic Plan/EWP) against "Actual/Ist" (Paid). If the Plan/Soll lists 0,00 € for a category (like heating) but actual costs were incurred and paid, flag this as a planning discrepancy.
 3.  **Proportional Verification**: On the detailed cost page, verify calculations using the tenant's share formula.
 4.  **Formatting Check**: Flag instances where decimal points are used incorrectly in a German context.
+5.  **ANTEIL CONSISTENCY CHECK (CRITICAL)**: 
+    - Look at the "Ihr Anteil" or "Einheit" column showing the tenant's unit share (e.g., "1 Einh.", "1/16", "63,00 MEA").
+    - For rows using "Einheit" distribution, the tenant's share should be CONSISTENT (e.g., always "1 Einh." if there are 16 units).
+    - If a row shows "Ihr Anteil = 1" but it should be different based on the "Gesamteinheiten" (total units), FLAG THIS AS AN ERROR.
+    - Example ERROR: If Gesamteinheiten = 16 and Ihr Anteil shows "1" instead of "1/16", this is WRONG.
+    - Also flag if the unit share differs unexpectedly between similar cost categories (e.g., most show "1 Einh." but one shows "0,00 EUR").
 
 ### JSON STRUCTURE REQUIREMENTS:
 Return ONLY a valid JSON object with the following keys:
