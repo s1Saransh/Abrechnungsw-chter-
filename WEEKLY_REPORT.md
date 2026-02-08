@@ -3,7 +3,7 @@
 ## 🎯 Project Overview
 - **Project**: Abrechnungswächter (German Bill Auditing System)
 - **Duration**: November 1, 2025 - February 8, 2026
-- **Team Size**: 6 members
+- **Team Size**: 5 members
 - **Total Issues**: 80
 
 ---
@@ -15,7 +15,6 @@
 | Saransh | s1Saransh | Frontend Developer |
 | Rohan G. | Rohan779861 | Full-Stack Lead |
 | Ishika | Ishika0000 | AI/ML Engineer |
-| Rohan V. | rohanguptavinolin | DevOps Engineer |
 | Aom | rupavatiaom | Testing/QA |
 
 ---
@@ -28,7 +27,6 @@
 | Rohan G. | #24, #25 | Project architecture design, database schema design | 8h | ✅ Done |
 | Bhavya | #16, #17 | Initialize Node.js/Express server, MongoDB setup | 10h | ✅ Done |
 | Saransh | #19, #20 | Initialize React/Vite project, React Router setup | 8h | ✅ Done |
-| Rohan V. | #22, #23 | Dockerfile creation, .gitignore setup | 6h | ✅ Done |
 | Ishika | - | Environment setup, research Gemini API | 4h | ✅ Done |
 | Aom | - | Test environment setup, Jest configuration | 4h | ✅ Done |
 
@@ -106,7 +104,6 @@
 | Saransh | #60, #61 | Error display cards, Zusammenfassung table | 10h | ✅ Done |
 | Saransh | #62, #63 | Loading states, toast notifications | 6h | ✅ Done |
 | Bhavya | #39 | Document deletion endpoint | 4h | ✅ Done |
-| Rohan V. | - | Environment variables documentation | 4h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Main dashboard completed
@@ -143,7 +140,6 @@
 | Bhavya | #71 | Link documents to properties | 6h | ✅ Done |
 | Saransh | #72, #73 | PropertiesPage, property selector in upload | 12h | ✅ Done |
 | Rohan G. | - | Multi-tenant architecture review | 4h | ✅ Done |
-| Rohan V. | - | Database indexing for performance | 4h | ✅ Done |
 | Aom | - | Property routes testing | 6h | ✅ Done |
 
 **Week Summary**: 
@@ -159,7 +155,6 @@
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
 | Rohan G. | #12 | README.md documentation | 4h | ✅ Done |
-| Rohan V. | #13 | DEPLOYMENT.md guide | 4h | ✅ Done |
 | All | - | Holiday break | - | 🎄 Break |
 
 **Week Summary**: 
@@ -178,7 +173,6 @@
 | Ishika | #77 | Chatbot with Gemini implementation | 10h | ✅ Done |
 | Rohan G. | - | Admin role logic review | 4h | ✅ Done |
 | Aom | - | Admin endpoint testing | 4h | ✅ Done |
-| Rohan V. | - | Production environment prep | 4h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Admin dashboard implemented
@@ -194,7 +188,6 @@
 |-------------|---------------|-----------------|------------|--------|
 | Aom | #78, #79 | Jest backend setup, User model tests | 10h | ✅ Done |
 | Aom | #80, #81 | Auth routes tests, Document model tests | 10h | ✅ Done |
-| Rohan V. | #82, #83 | Vitest frontend setup, Login tests | 8h | ✅ Done |
 | Saransh | - | UI bug fixes from testing | 6h | ✅ Done |
 | Bhavya | - | Backend bug fixes from testing | 6h | ✅ Done |
 | Ishika | - | AI response improvements | 4h | ✅ Done |
@@ -213,8 +206,6 @@
 |-------------|---------------|-----------------|------------|--------|
 | Aom | #84, #85 | Documents routes tests, FileUpload tests | 10h | ✅ Done |
 | Aom | #86 | Dashboard component tests | 6h | ✅ Done |
-| Rohan V. | #87, #88 | Render deployment, MongoDB Atlas setup | 12h | ✅ Done |
-| Rohan V. | #89, #90 | Environment variables, health check endpoint | 6h | ✅ Done |
 | Rohan G. | #14 | API documentation | 6h | ✅ Done |
 | All | - | Deployment testing | 4h | ✅ Done |
 
@@ -234,7 +225,6 @@
 | Ishika | - | Gemini prompt tuning for accuracy | 8h | ✅ Done |
 | Bhavya | - | API performance optimization | 6h | ✅ Done |
 | Rohan G. | - | Code review, merge conflict resolution | 6h | ✅ Done |
-| Rohan V. | - | Deployment monitoring setup | 4h | ✅ Done |
 | Aom | - | End-to-end testing | 6h | ✅ Done |
 
 **Week Summary**: 
@@ -253,7 +243,6 @@
 | Saransh | - | Chatbot UI improvements | 8h | ✅ Done |
 | Bhavya | - | Chatbot backend integration | 8h | ✅ Done |
 | Rohan G. | - | Delete confirmation modal | 4h | ✅ Done |
-| Rohan V. | - | Docker optimization | 4h | ✅ Done |
 | Aom | - | Regression testing | 6h | ✅ Done |
 
 **Week Summary**: 
@@ -273,7 +262,6 @@
 | Bhavya | - | Large file upload fixes (50MB limit) | 6h | ✅ Done |
 | Saransh | - | German number formatting in UI | 6h | ✅ Done |
 | Rohan G. | - | Merge conflict resolution | 4h | ✅ Done |
-| Rohan V. | - | Production deployment updates | 4h | ✅ Done |
 
 **Week Summary**: 
 - ✅ All bill types fully supported
@@ -317,9 +305,8 @@
 | Saransh (Frontend) | ~150h | UI Components, Pages, Styling |
 | Ishika (AI/ML) | ~130h | Gemini, OCR, Prompts |
 | Rohan G. (Lead) | ~80h | Architecture, Reviews, Docs |
-| Rohan V. (DevOps) | ~70h | Deployment, CI/CD, Docker |
 | Aom (Testing) | ~80h | Jest, Vitest, QA |
-| **Total** | **~650h** | |
+| **Total** | **~580h** | |
 
 ### Milestones Completed
 | Milestone | Status | Completion Date |
