@@ -15,7 +15,7 @@
 | Saransh | s1Saransh | Frontend Developer |
 | Rohan G. | Rohan779861 | Full-Stack Lead |
 | Ishika | Ishika0000 | AI/ML Engineer |
-| Aom | rupavatiaom | Testing/QA |
+| Om | rupavatiaom | Testing/QA |
 
 ---
 
@@ -28,7 +28,7 @@
 | Bhavya | #16, #17 | Initialize Node.js/Express server, MongoDB setup | 10h | ✅ Done |
 | Saransh | #19, #20 | Initialize React/Vite project, React Router setup | 8h | ✅ Done |
 | Ishika | - | Environment setup, research Gemini API | 4h | ✅ Done |
-| Aom | - | Test environment setup, Jest configuration | 4h | ✅ Done |
+| Om | - | Test environment setup, Jest configuration | 4h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Project structure established
@@ -47,7 +47,7 @@
 | Saransh | #31, #32 | AuthContext implementation, Login page | 10h | ✅ Done |
 | Saransh | #33, #34 | Registration page, PrivateRoute component | 8h | ✅ Done |
 | Rohan G. | - | Code review, architecture guidance | 4h | ✅ Done |
-| Aom | #78 | User model tests | 6h | ✅ Done |
+| Om | #78 | User model tests | 6h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Complete authentication system
@@ -66,7 +66,7 @@
 | Ishika | #40, #41 | Puppeteer setup, Tesseract OCR integration | 14h | ✅ Done |
 | Ishika | #42, #43 | OCR service module, date extraction | 10h | ✅ Done |
 | Saransh | #44, #45 | FileUpload component, AnalysisPage | 12h | ✅ Done |
-| Aom | #79, #80 | Auth routes tests, Document model tests | 8h | ✅ Done |
+| Om | #79, #80 | Auth routes tests, Document model tests | 8h | ✅ Done |
 
 **Week Summary**: 
 - ✅ PDF upload functionality working
@@ -121,7 +121,7 @@
 | Bhavya | #66 | yearOverYearAnalysis in Bill model | 6h | ✅ Done |
 | Saransh | #67, #68 | ComparisonPage, comparison visualization | 14h | ✅ Done |
 | Rohan G. | - | Comparison logic review, deviation thresholds | 4h | ✅ Done |
-| Aom | #81 | Documents routes tests | 8h | ✅ Done |
+| Om | #81 | Documents routes tests | 8h | ✅ Done |
 | Ishika | - | Gemini prompt refinements | 4h | ✅ Done |
 
 **Week Summary**: 
@@ -140,7 +140,7 @@
 | Bhavya | #71 | Link documents to properties | 6h | ✅ Done |
 | Saransh | #72, #73 | PropertiesPage, property selector in upload | 12h | ✅ Done |
 | Rohan G. | - | Multi-tenant architecture review | 4h | ✅ Done |
-| Aom | - | Property routes testing | 6h | ✅ Done |
+| Om | - | Property routes testing | 6h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Property management system complete
@@ -172,7 +172,7 @@
 | Saransh | #75, #76 | AdminDashboard, AdminChatbot component | 12h | ✅ Done |
 | Ishika | #77 | Chatbot with Gemini implementation | 10h | ✅ Done |
 | Rohan G. | - | Admin role logic review | 4h | ✅ Done |
-| Aom | - | Admin endpoint testing | 4h | ✅ Done |
+| Om | - | Admin endpoint testing | 4h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Admin dashboard implemented
@@ -186,8 +186,8 @@
 
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
-| Aom | #78, #79 | Jest backend setup, User model tests | 10h | ✅ Done |
-| Aom | #80, #81 | Auth routes tests, Document model tests | 10h | ✅ Done |
+| Om | #78, #79 | Jest backend setup, User model tests | 10h | ✅ Done |
+| Om | #80, #81 | Auth routes tests, Document model tests | 10h | ✅ Done |
 | Saransh | - | UI bug fixes from testing | 6h | ✅ Done |
 | Bhavya | - | Backend bug fixes from testing | 6h | ✅ Done |
 | Ishika | - | AI response improvements | 4h | ✅ Done |
@@ -204,8 +204,8 @@
 
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
-| Aom | #84, #85 | Documents routes tests, FileUpload tests | 10h | ✅ Done |
-| Aom | #86 | Dashboard component tests | 6h | ✅ Done |
+| Om | #84, #85 | Documents routes tests, FileUpload tests | 10h | ✅ Done |
+| Om | #86 | Dashboard component tests | 6h | ✅ Done |
 | Rohan G. | #14 | API documentation | 6h | ✅ Done |
 | All | - | Deployment testing | 4h | ✅ Done |
 
@@ -225,7 +225,7 @@
 | Ishika | - | Gemini prompt tuning for accuracy | 8h | ✅ Done |
 | Bhavya | - | API performance optimization | 6h | ✅ Done |
 | Rohan G. | - | Code review, merge conflict resolution | 6h | ✅ Done |
-| Aom | - | End-to-end testing | 6h | ✅ Done |
+| Om | - | End-to-end testing | 6h | ✅ Done |
 
 **Week Summary**: 
 - ✅ UI/UX improvements
@@ -243,7 +243,7 @@
 | Saransh | - | Chatbot UI improvements | 8h | ✅ Done |
 | Bhavya | - | Chatbot backend integration | 8h | ✅ Done |
 | Rohan G. | - | Delete confirmation modal | 4h | ✅ Done |
-| Aom | - | Regression testing | 6h | ✅ Done |
+| Om | - | Regression testing | 6h | ✅ Done |
 
 **Week Summary**: 
 - ✅ Advanced chatbot with tool calling
@@ -305,7 +305,7 @@
 | Saransh (Frontend) | ~150h | UI Components, Pages, Styling |
 | Ishika (AI/ML) | ~130h | Gemini, OCR, Prompts |
 | Rohan G. (Lead) | ~80h | Architecture, Reviews, Docs |
-| Aom (Testing) | ~80h | Jest, Vitest, QA |
+| Om (Testing) | ~80h | Jest, Vitest, QA |
 | **Total** | **~580h** | |
 
 ### Milestones Completed
