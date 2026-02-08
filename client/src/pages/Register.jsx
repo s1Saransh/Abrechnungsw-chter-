@@ -16,7 +16,7 @@ const Register = () => {
         setError('');
         try {
             await register(formData.username, formData.email, formData.password, formData.role);
-            navigate('/');
+            navigate('/dashboard');
         } catch (err) {
             const errorMessage = err.response?.data?.message || 'Registration failed. Please try again.';
             setError(errorMessage);
