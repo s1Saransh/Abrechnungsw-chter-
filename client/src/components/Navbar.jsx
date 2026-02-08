@@ -199,6 +199,8 @@ const Navbar = () => {
                                 <>
                                     <Link to="/dashboard" className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${isActive('/dashboard') ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>Dashboard</Link>
                                     <Link to="/analysis" className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${isActive('/analysis') ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>Analyse</Link>
+                                    <Link to="/history" className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${isActive('/history') ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>Verlauf</Link>
+                                    <Link to="/comparison" className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 ${isActive('/comparison') ? 'bg-slate-100 text-slate-900' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'}`}>Vergleich</Link>
                                 </>
                             ) : (
                                 <>

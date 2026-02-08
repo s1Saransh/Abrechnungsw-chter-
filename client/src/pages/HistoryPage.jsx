@@ -173,7 +173,7 @@ const HistoryPage = () => {
 
             <Navbar />
 
-            <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-12 animate-fadeIn">
+            <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 pt-32 pb-12 animate-fadeIn">
                 <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
                     <div>
                         <h1 className="text-3xl font-bold text-slate-900">Kostenverlauf</h1>
