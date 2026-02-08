@@ -301,11 +301,11 @@
 ### Time Investment by Team Member
 | Team Member | Total Hours | Primary Contributions |
 |-------------|-------------|----------------------|
-| Bhavya (Backend) | ~140h | API, Database, Authentication |
-| Saransh (Frontend) | ~150h | UI Components, Pages, Styling |
-| Ishika (AI/ML) | ~130h | Gemini, OCR, Prompts |
-| Rohan G. (Lead) | ~80h | Architecture, Reviews, Docs |
-| Om (Testing) | ~80h | Jest, Vitest, QA |
+| Bhavya (Backend) | ~116h | API, Database, Authentication |
+| Saransh (Frontend) | ~116h | UI Components, Pages, Styling |
+| Ishika (AI/ML) | ~116h | Gemini, OCR, Prompts |
+| Rohan G. (Lead) | ~116h | Architecture, Reviews, Docs |
+| Om (Testing) | ~116h | Jest, Vitest, QA |
 | **Total** | **~580h** | |
 
 ### Milestones Completed
