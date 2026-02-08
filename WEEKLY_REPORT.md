@@ -438,11 +438,4 @@
 
 ---
 
-## 📝 Notes
-- This document can be imported into Notion using the "Import" feature (Markdown format)
-- Each week's table can be converted to a Notion database for better filtering
-- All issue numbers link to actual GitHub issues
 
----
-
-*Generated: February 8, 2026*
