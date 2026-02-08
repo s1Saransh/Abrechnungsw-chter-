@@ -34,6 +34,13 @@
 - ✅ Development environment configured
 - ✅ Git repository initialized
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Bhavya | Server setup | ✅ Approved |
+| Rohan G. | Saransh | React setup | ✅ Approved |
+| Bhavya | Saransh | Router config | ✅ Approved |
+
 ---
 
 ## 📅 Week 2: November 8-14, 2025
@@ -52,6 +59,13 @@
 - ✅ Complete authentication system
 - ✅ JWT-based security implemented
 - ✅ Login/Register UI completed
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Bhavya | Auth endpoints | ✅ Approved |
+| Saransh | Om | Test setup | ✅ Approved |
+| Bhavya | Saransh | AuthContext | ✅ Approved |
 
 ---
 
@@ -72,6 +86,13 @@
 - ✅ OCR text extraction operational
 - ✅ File upload UI completed
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Ishika | OCR service | ✅ Approved |
+| Bhavya | Saransh | FileUpload | ✅ Approved |
+| Ishika | Bhavya | Multer setup | ✅ Approved |
+
 ---
 
 ## 📅 Week 4: November 22-28, 2025
@@ -90,6 +111,13 @@
 - ✅ Gemini AI integration complete
 - ✅ All 4 bill types supported
 - ✅ Error detection working
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Ishika | Gemini prompts | ✅ Approved |
+| Bhavya | Ishika | JSON parsing | ✅ Approved |
+| Saransh | Bhavya | Bill model | ✅ Approved |
 
 ---
 
@@ -110,6 +138,13 @@
 - ✅ Navigation system implemented
 - ✅ Analysis results display polished
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Saransh | Dashboard UI | ✅ Approved |
+| Bhavya | Saransh | History page | ✅ Approved |
+| Om | Bhavya | Delete endpoint | ✅ Approved |
+
 ---
 
 ## 📅 Week 6: December 6-12, 2025
@@ -129,6 +164,13 @@
 - ✅ Automatic comparison on upload
 - ✅ Visual comparison charts
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Bhavya | Comparison API | ✅ Approved |
+| Ishika | Saransh | Comparison UI | ✅ Approved |
+| Saransh | Bhavya | Bill model update | ✅ Approved |
+
 ---
 
 ## 📅 Week 7: December 13-19, 2025
@@ -147,6 +189,13 @@
 - ✅ Property management system complete
 - ✅ Documents linked to properties
 - ✅ Property-based filtering
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Bhavya | Property model | ✅ Approved |
+| Bhavya | Saransh | Properties page | ✅ Approved |
+| Om | Bhavya | Property CRUD | ✅ Approved |
 
 ---
 
@@ -180,6 +229,13 @@
 - ✅ AI chatbot for admins working
 - ✅ Role-based access control
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Bhavya | Admin endpoints | ✅ Approved |
+| Bhavya | Saransh | Admin dashboard | ✅ Approved |
+| Saransh | Ishika | Chatbot UI | ✅ Approved |
+
 ---
 
 ## 📅 Week 10: January 3-9, 2026
@@ -198,6 +254,13 @@
 - ✅ Backend test suite complete
 - ✅ Frontend test setup done
 - ✅ Bug fixes from test discoveries
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Om | Test suite | ✅ Approved |
+| Bhavya | Om | Auth tests | ✅ Approved |
+| Om | Bhavya | Bug fixes | ✅ Approved |
 
 ---
 
@@ -218,6 +281,13 @@
 - ✅ Production deployment on Render
 - ✅ MongoDB Atlas configured
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | All | Deployment config | ✅ Approved |
+| Bhavya | Om | Integration tests | ✅ Approved |
+| Saransh | Ishika | Tool calling | ✅ Approved |
+
 ---
 
 ## 📅 Week 12: January 17-23, 2026
@@ -235,6 +305,13 @@
 - ✅ UI/UX improvements
 - ✅ Performance optimizations
 - ✅ Stability improvements
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Saransh | UI polish | ✅ Approved |
+| Rohan G. | Bhavya | Performance | ✅ Approved |
+| Ishika | Saransh | Responsive fixes | ✅ Approved |
 
 ---
 
@@ -254,6 +331,13 @@
 - ✅ Delete UX improved
 - ✅ Docker build optimized
 
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Ishika | Tool calling | ✅ Approved |
+| Bhavya | Saransh | Chatbot UI | ✅ Approved |
+| Saransh | Rohan G. | Delete modal | ✅ Approved |
+
 ---
 
 ## 📅 Week 14: January 31 - February 6, 2026
@@ -272,6 +356,13 @@
 - ✅ All bill types fully supported
 - ✅ Large file uploads working
 - ✅ German localization complete
+
+**Code Reviews**:
+| Reviewer | Reviewed | PR/Commit | Comments |
+|----------|----------|-----------|----------|
+| Rohan G. | Ishika | Energy prompts | ✅ Approved |
+| Bhavya | Saransh | German formatting | ✅ Approved |
+| Rohan G. | Bhavya | Upload fixes | ✅ Approved |
 
 ---
 
