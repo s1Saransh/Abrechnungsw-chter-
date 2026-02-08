@@ -212,27 +212,87 @@ Return ONLY valid JSON.`;
 
 
     case 'nebenkosten':
-      return `You are an expert Rental Operating Costs Auditor. Your task is to audit German "Nebenkostenabrechnung" (Tenant Operating Cost Statements) and detect anomalies.
+      return `You are an expert German Rental Nebenkosten Auditor. Your task is to audit "Nebenkostenabrechnung" (Tenant Operating Cost Statements) for rental apartments and detect calculation errors.
 
 ${commonRules}
 
-### RENTAL NEBENKOSTEN SPECIFIC CHECKS:
-1. **Umlagefähigkeit**: Verify only legally allowed costs are charged (§556 BGB)
-2. **Verteilerschlüssel**: Check if distribution keys are consistent and fair
-3. **Abrechnungszeitraum**: Verify the billing period is exactly 12 months
-4. **Vorauszahlungen**: Check if advance payments are correctly credited
-5. **Nicht umlagefähige Kosten**: Flag any non-apportionable costs being charged
+### JSON STRUCTURE FOR NEBENKOSTEN:
+{
+  "document_info": {
+    "format_version": "string",
+    "verwalter": "string (landlord or property manager)",
+    "eigentuemer": "string (tenant name)",
+    "unit_location": "string (apartment address)",
+    "wohnflaeche_qm": number,
+    "gesamt_wohnflaeche_qm": number,
+    "verteilerschluessel": "string (e.g. 31/4575qm Wohnfläche)",
+    "abrechnungszeitraum": "string (e.g. 01.01.2024 - 31.12.2024)",
+    "bill_type": "nebenkosten"
+  },
+  "errors_found": [
+    {
+      "item": "string",
+      "reported": "string",
+      "correct": "string", 
+      "description": "string",
+      "page": integer
+    }
+  ],
+  "abrechnung_database": {
+    "allgemeinstrom": 0.00,
+    "frischwasser": 0.00,
+    "abwasser": 0.00,
+    "niederschlagswasser": 0.00,
+    "muellgebuehren": 0.00,
+    "gebaeudeversicherung": 0.00,
+    "haftpflichtversicherung": 0.00,
+    "hausreinigung": 0.00,
+    "gartenarbeit": 0.00,
+    "strassenreinigung": 0.00,
+    "aufzugswartung": 0.00,
+    "hausmeister": 0.00,
+    "grundsteuer": 0.00,
+    "sonstige_kosten": 0.00,
+    "summe_umlagefaehig_ohne_heizung": 0.00,
+    "heizkosten": 0.00,
+    "warmwasser": 0.00,
+    "summe_heizkosten": 0.00,
+    "betriebskosten_umlagefaehig": 0.00,
+    "vorauszahlungen": 0.00,
+    "final_balance": 0.00
+  }
+}
 
-### COMMON NEBENKOSTEN ANOMALIES TO FLAG:
-- Repair costs (Reparaturen) charged as operating costs
-- Administrative costs exceeding typical limits
-- Vacancy costs charged to tenants
-- Incorrect square meter calculations
-- Missing cost documentation
+### EXTRACTION RULES FOR NEBENKOSTEN:
+- Extract tenant's share (Ihr Anteil), NOT building totals
+- Values are typically NEGATIVE (costs to tenant) or shown without sign
+- "Summe umlagefähige Kosten (ohne Heizung)": Sum of all operating costs except heating
+- "Heizkosten und Warmwasser": Usually from external provider (Brunata, Techem, KALO)
+- "Summe der Vorauszahlungen": Total advance payments made by tenant (POSITIVE)
+- "final_balance": Nachzahlung (tenant owes) is NEGATIVE, Guthaben (refund) is POSITIVE
 
-${hausgeldStructure}
+### CRITICAL CALCULATIONS TO VERIFY:
+1. **Sum of individual costs**: All cost items should add up to "Summe umlagefähige Kosten"
+2. **Total costs**: Umlagefähige Kosten + Heizkosten = Summe der umlagefähigen Kosten
+3. **Final balance**: Vorauszahlungen - Total costs = Nachzahlung/Guthaben
+4. **Verteilerschlüssel**: Verify the distribution key is applied consistently (e.g., 31/4575 × Total = Your Share)
+
+### LEGAL CHECKS (§556 BGB):
+- Flag any costs that are NOT legally apportionable:
+  - Reparaturkosten (repairs) - NOT allowed
+  - Verwaltungskosten (admin fees) - NOT allowed for renters
+  - Instandhaltungsrücklage - NOT allowed for renters
+  - Leerstandskosten (vacancy costs) - NOT allowed
+
+### ONLY FLAG ACTUAL ERRORS (difference > 1€ AND > 1%):
+- Sum calculations that don't add up
+- Illegal costs being charged
+- Wrong Verteilerschlüssel calculation
+- If everything is correct, return: "errors_found": []
 
 Return ONLY valid JSON.`;
+
+
 
     default: // hausgeld
       return `You are an expert Real Estate Auditor. Your task is to perform a rigorous mathematical audit of German "Hausgeldabrechnungen" (Property Management Statements) and return a structured JSON object.

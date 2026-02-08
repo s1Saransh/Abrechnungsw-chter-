@@ -134,6 +134,8 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
                             fieldsToCompare = ['heizkosten_gesamt', 'grundkosten', 'verbrauchskosten', 'warmwasserkosten', 'verbrauchseinheiten', 'final_balance'];
                         } else if (billType === 'energie') {
                             fieldsToCompare = ['brennstoffkosten', 'heizkosten_gesamt', 'warmwasserkosten', 'kaltwasserkosten', 'niederschlagswasser', 'co2_kostenanteil', 'ihr_kostenanteil', 'final_balance'];
+                        } else if (billType === 'nebenkosten') {
+                            fieldsToCompare = ['frischwasser', 'abwasser', 'muellgebuehren', 'hausmeister', 'heizkosten', 'summe_umlagefaehig_ohne_heizung', 'vorauszahlungen', 'final_balance'];
                         } else {
                             fieldsToCompare = ['betriebskosten_umlagefaehig', 'betriebskosten_nicht_umlagefaehig', 'heizkosten', 'advance_total', 'final_balance'];
                         }
@@ -247,6 +249,7 @@ router.post('/compare', auth, async (req, res) => {
         let fields = [];
         if (currentBillType === 'heizung') fields = ['heizkosten_gesamt', 'grundkosten', 'verbrauchskosten', 'warmwasserkosten', 'verbrauchseinheiten', 'final_balance'];
         else if (currentBillType === 'energie') fields = ['brennstoffkosten', 'heizkosten_gesamt', 'warmwasserkosten', 'kaltwasserkosten', 'niederschlagswasser', 'co2_kostenanteil', 'ihr_kostenanteil', 'final_balance'];
+        else if (currentBillType === 'nebenkosten') fields = ['frischwasser', 'abwasser', 'muellgebuehren', 'hausmeister', 'heizkosten', 'summe_umlagefaehig_ohne_heizung', 'vorauszahlungen', 'final_balance'];
         else fields = ['betriebskosten_umlagefaehig', 'betriebskosten_nicht_umlagefaehig', 'heizkosten', 'advance_total', 'final_balance'];
 
         for (const field of fields) {

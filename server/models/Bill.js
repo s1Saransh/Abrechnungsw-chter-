@@ -68,6 +68,23 @@ const BillSchema = new mongoose.Schema({
         ihr_kostenanteil: { type: Number, default: 0.00 },
         vorauszahlungen: { type: Number, default: 0.00 },
 
+        // Nebenkosten specific fields (rental apartments)
+        allgemeinstrom: { type: Number, default: 0.00 },
+        frischwasser: { type: Number, default: 0.00 },
+        abwasser: { type: Number, default: 0.00 },
+        muellgebuehren: { type: Number, default: 0.00 },
+        gebaeudeversicherung: { type: Number, default: 0.00 },
+        haftpflichtversicherung: { type: Number, default: 0.00 },
+        hausreinigung: { type: Number, default: 0.00 },
+        gartenarbeit: { type: Number, default: 0.00 },
+        strassenreinigung: { type: Number, default: 0.00 },
+        aufzugswartung: { type: Number, default: 0.00 },
+        hausmeister: { type: Number, default: 0.00 },
+        grundsteuer: { type: Number, default: 0.00 },
+        sonstige_kosten: { type: Number, default: 0.00 },
+        summe_umlagefaehig_ohne_heizung: { type: Number, default: 0.00 },
+        summe_heizkosten: { type: Number, default: 0.00 },
+
         // Standard Hausgeld/Nebenkosten fields
         betriebskosten_umlagefaehig: { type: Number, default: 0.00 },
         betriebskosten_nicht_umlagefaehig: { type: Number, default: 0.00 },
