@@ -25,6 +25,7 @@
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
 | Rohan G. | #24, #25 | Project architecture design, database schema design | 8h | ✅ Done |
+| Rohan G. | - | GitHub issues creation, Issue assignment to team | 3h | ✅ Done |
 | Bhavya | #16, #17 | Initialize Node.js/Express server, MongoDB setup | 10h | ✅ Done |
 | Saransh | #19, #20 | Initialize React/Vite project, React Router setup | 8h | ✅ Done |
 | Ishika | - | Environment setup, research Gemini API | 4h | ✅ Done |
@@ -276,14 +277,12 @@
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
 | Rohan G. | #15 | User guide documentation | 4h | ✅ Done |
-| Rohan G. | - | GitHub issues creation | 2h | ✅ Done |
-| Rohan G. | - | Issue assignment to team | 1h | ✅ Done |
 | Saransh | - | Post-signup redirect to dashboard | 1h | ✅ Done |
 | All | - | Weekly report preparation | 2h | 🔄 In Progress |
 
 **Week Summary**: 
 - ✅ All features documented
-- ✅ 80 GitHub issues created & assigned
+- ✅ GitHub issues assigned
 - 🔄 Project handoff preparation
 
 ---
