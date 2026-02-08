@@ -98,14 +98,22 @@ const getPromptForBillType = (billType) => {
 ${commonRules}
 
 ### CRITICAL: ONLY REPORT ACTUAL ERRORS
-The "errors_found" array should ONLY contain ACTUAL ERRORS or PROBLEMS.
-DO NOT include:
-- Successful verifications ("calculation is correct")
-- Confirmations that values are reasonable
-- Standard procedures that are working as expected
-- **ROUNDING DIFFERENCES less than 1€ or 1%** (these are normal and acceptable)
+The \"errors_found\" array should ONLY contain ACTUAL ERRORS or PROBLEMS.
 
-ONLY include items where something is SIGNIFICANTLY WRONG (difference > 1€ AND > 1%).
+**ABSOLUTELY DO NOT INCLUDE:**
+- Successful verifications (\"calculation is correct\", \"No error\", \"is correct\")
+- Confirmations that values match
+- Statements saying something is working correctly
+- Items where reported value equals correct value
+- **ROUNDING DIFFERENCES less than 1€ or 1%** (these are normal and acceptable)
+- Items with descriptions containing \"correct\", \"No error\", \"verified\", \"matches\"
+
+**ONLY INCLUDE items where:**
+- The reported value is SIGNIFICANTLY DIFFERENT from the correct value (difference > 1€ AND > 1%)
+- There is an ACTUAL MATHEMATICAL ERROR
+
+If a calculation is CORRECT, DO NOT add it to errors_found. Leave errors_found as an EMPTY ARRAY [].
+If everything checks out, return: \"errors_found\": []
 
 ### HEATING BILL SPECIFIC CHECKS:
 1. **Verbrauchsberechnung (Consumption Calculation)**: Verify that kWh × Preis pro Einheit = Gesamtkosten
