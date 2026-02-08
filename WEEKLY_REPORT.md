@@ -276,7 +276,7 @@
 | Team Member | Issues Worked | Tasks Completed | Time Spent | Status |
 |-------------|---------------|-----------------|------------|--------|
 | Rohan G. | #15 | User guide documentation | 4h | ✅ Done |
-| Rohan G. | - | GitHub issues creation (80 issues) | 2h | ✅ Done |
+| Rohan G. | - | GitHub issues creation | 2h | ✅ Done |
 | Rohan G. | - | Issue assignment to team | 1h | ✅ Done |
 | Saransh | - | Post-signup redirect to dashboard | 1h | ✅ Done |
 | All | - | Weekly report preparation | 2h | 🔄 In Progress |
