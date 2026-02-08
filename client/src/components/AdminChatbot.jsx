@@ -9,6 +9,7 @@ const AdminChatbot = () => {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const messagesEndRef = useRef(null);
+    const inputRef = useRef(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -36,7 +37,10 @@ const AdminChatbot = () => {
 
         try {
             const token = localStorage.getItem('token');
-            const res = await axios.post('/api/chatbot/ask', { message: input }, {
+            const res = await axios.post('/api/chatbot/ask', {
+                message: input,
+                history: messages.slice(1) // Exclude initial system message
+            }, {
                 headers: { 'x-auth-token': token }
             });
 
@@ -116,6 +120,7 @@ const AdminChatbot = () => {
                     <form onSubmit={handleSend} className="p-3 border-t border-slate-200 bg-white">
                         <div className="flex gap-2">
                             <input
+                                ref={inputRef}
                                 type="text"
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}

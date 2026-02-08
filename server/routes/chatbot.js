@@ -14,8 +14,8 @@ router.post('/ask', auth, async (req, res) => {
             return res.status(403).json({ message: 'Not authorized' });
         }
 
-        const { question, history } = req.body;
-        if (!question) return res.status(400).json({ message: 'Question is required' });
+        const { message, history } = req.body;
+        if (!message) return res.status(400).json({ message: 'Question is required' });
 
         // Map frontend history (role: 'user'/'assistant') to Gemini format (role: 'user'/'model')
         const geminiHistory = (history || []).map(msg => ({
@@ -23,8 +23,8 @@ router.post('/ask', auth, async (req, res) => {
             parts: [{ text: msg.content }]
         }));
 
-        const answer = await chatWithDatabase(question, geminiHistory);
-        res.json({ answer });
+        const response = await chatWithDatabase(message, geminiHistory);
+        res.json({ response });
 
     } catch (err) {
         console.error('Chatbot error:', err);
