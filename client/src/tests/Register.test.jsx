@@ -46,7 +46,7 @@ describe('Register Page', () => {
         fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password123' } });
 
         // Select role
-        const roleSelect = screen.getByRole('combobox');
+        const roleSelect = screen.getByRole('combobox', { name: /Role/i });
         fireEvent.change(roleSelect, { target: { value: 'property_manager' } });
         expect(roleSelect.value).toBe('property_manager');
     });
@@ -57,10 +57,17 @@ describe('Register Page', () => {
         fireEvent.change(screen.getByPlaceholderText('your@email.com'), { target: { value: 'new@example.com' } });
         fireEvent.change(screen.getByPlaceholderText('••••••••'), { target: { value: 'password123' } });
 
+        // Select role
+        const roleSelect = screen.getByRole('combobox', { name: /Role/i });
+        fireEvent.change(roleSelect, { target: { value: 'tenant' } }); // Default is tenant
+
+        // Secret Code
+        fireEvent.change(screen.getByPlaceholderText('Code für Ihre Rolle eingeben'), { target: { value: 'tenant_secret_789' } });
+
         fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
 
         await waitFor(() => {
-            expect(mockRegister).toHaveBeenCalledWith('newuser', 'new@example.com', 'password123', 'tenant');
+            expect(mockRegister).toHaveBeenCalledWith('newuser', 'new@example.com', 'password123', 'tenant', 'tenant_secret_789', '');
         });
     });
 });

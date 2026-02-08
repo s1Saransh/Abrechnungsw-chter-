@@ -38,7 +38,8 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
     }
 
     const billType = req.body.billType || 'hausgeld';
-    const propertyId = req.body.propertyId || null;
+    const buildingId = req.body.buildingId || null;
+    const apartmentId = req.body.apartmentId || null;
 
     // Check for duplicate document
     const existingDoc = await Document.findOne({
@@ -64,10 +65,15 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
         }
 
         let geminiResult = null;
+        let geminiErrorMsg = null;
         try {
             geminiResult = await processGemini(extractionText, billType);
         } catch (geminiError) {
             console.error("Gemini Unified Extraction Failed:", geminiError.message);
+            geminiErrorMsg = geminiError.message;
+            if (geminiErrorMsg.includes('429')) {
+                geminiErrorMsg = 'AI-Service überlastet (Quota Exceeded). Bitte später erneut versuchen.';
+            }
         }
 
         const newDoc = new Document({
@@ -76,7 +82,8 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
             documentName: req.file.originalname,
             date: extractedData.date || null,
             pages: pages.slice(0, 5),
-            property: propertyId
+            building: buildingId,
+            apartment: apartmentId
         });
         const savedDoc = await newDoc.save();
 
@@ -88,90 +95,92 @@ router.post('/upload', auth, upload.single('file'), async (req, res) => {
             errors: []
         };
 
-        if (geminiResult) {
-            if (geminiResult.errors_found && geminiResult.errors_found.length > 0) {
-                responsePayload.message = "Errors found during audit. Please check details.";
-                responsePayload.errors = geminiResult.errors_found;
-            } else {
-                responsePayload.message = "All clear - Document processed and audited successfully.";
-            }
+        if (geminiErrorMsg) {
+            responsePayload.message = `Upload erfolgreich, aber Analyse fehlgeschlagen: ${geminiErrorMsg}`;
+        } else if (geminiResult && geminiResult.errors_found && geminiResult.errors_found.length > 0) {
+            responsePayload.message = "Errors found during audit. Please check details.";
+            responsePayload.errors = geminiResult.errors_found;
+        } else {
+            responsePayload.message = "All clear - Document processed and audited successfully.";
+        }
 
-            const billData = geminiResult.abrechnung_database || geminiResult.abrechnung;
+        const billData = geminiResult ? (geminiResult.abrechnung_database || geminiResult.abrechnung) : null;
 
-            if (billData) {
-                const billPayload = {
-                    document: savedDoc._id,
+        if (billData) {
+            const billPayload = {
+                document: savedDoc._id,
+                tenant: req.user.id,
+                abrechnung: billData,
+                document_info: geminiResult.document_info,
+                anomalies: geminiResult.errors_found || [],
+                anomalies: geminiResult.errors_found || [],
+                billType: billType,
+                building: buildingId,
+                apartment: apartmentId
+            };
+
+            try {
+                const newBill = new Bill(billPayload);
+                savedBill = await newBill.save();
+                responsePayload.bill = savedBill;
+
+                // Automatic Comparison
+                const query = {
                     tenant: req.user.id,
-                    abrechnung: billData,
-                    document_info: geminiResult.document_info,
-                    anomalies: geminiResult.errors_found || [],
-                    billType: billType,
-                    property: propertyId
+                    _id: { $ne: savedBill._id },
+                    billType: billType
                 };
 
-                try {
-                    const newBill = new Bill(billPayload);
-                    savedBill = await newBill.save();
-                    responsePayload.bill = savedBill;
+                const previousBill = await Bill.findOne(query).sort({ createdAt: -1 }).lean();
 
-                    // Automatic Comparison
-                    const query = {
-                        tenant: req.user.id,
-                        _id: { $ne: savedBill._id },
-                        billType: billType
-                    };
-                    if (propertyId) query.property = propertyId;
+                if (previousBill && previousBill.abrechnung && billData) {
+                    const yearOverYearAnalysis = [];
+                    const currentAbrechnung = billData;
+                    const previousAbrechnung = previousBill.abrechnung;
 
-                    const previousBill = await Bill.findOne(query).sort({ createdAt: -1 }).lean();
-
-                    if (previousBill && previousBill.abrechnung && billData) {
-                        const yearOverYearAnalysis = [];
-                        const currentAbrechnung = billData;
-                        const previousAbrechnung = previousBill.abrechnung;
-
-                        let fieldsToCompare;
-                        if (billType === 'heizung') {
-                            fieldsToCompare = ['heizkosten_gesamt', 'grundkosten', 'verbrauchskosten', 'warmwasserkosten', 'verbrauchseinheiten', 'final_balance'];
-                        } else if (billType === 'energie') {
-                            fieldsToCompare = ['brennstoffkosten', 'heizkosten_gesamt', 'warmwasserkosten', 'kaltwasserkosten', 'niederschlagswasser', 'co2_kostenanteil', 'ihr_kostenanteil', 'final_balance'];
-                        } else if (billType === 'nebenkosten') {
-                            fieldsToCompare = ['frischwasser', 'abwasser', 'muellgebuehren', 'hausmeister', 'heizkosten', 'summe_umlagefaehig_ohne_heizung', 'vorauszahlungen', 'final_balance'];
-                        } else {
-                            fieldsToCompare = ['betriebskosten_umlagefaehig', 'betriebskosten_nicht_umlagefaehig', 'heizkosten', 'advance_total', 'final_balance'];
-                        }
-
-                        for (const field of fieldsToCompare) {
-                            let comparisonPrevValue = parseFloat(previousAbrechnung[field]) || 0;
-                            const comparisonCurrValue = parseFloat(currentAbrechnung[field]) || 0;
-
-                            if (Math.abs(comparisonPrevValue) < 0.01 && Math.abs(comparisonCurrValue) < 0.01) continue;
-
-                            const isNewField = comparisonPrevValue === 0 && comparisonCurrValue > 0;
-                            let deviationPercent = 0;
-                            if (!isNewField && comparisonPrevValue !== 0) {
-                                deviationPercent = ((comparisonCurrValue - comparisonPrevValue) / Math.abs(comparisonPrevValue)) * 100;
-                            }
-                            const flagged = !isNewField && Math.abs(deviationPercent) > 10;
-
-                            yearOverYearAnalysis.push({
-                                category: field.replace(/_/g, ' '),
-                                previousYear: comparisonPrevValue,
-                                currentYear: comparisonCurrValue,
-                                deviationPercent: isNewField ? null : Math.round(deviationPercent * 100) / 100,
-                                flagged
-                            });
-                        }
-
-                        if (yearOverYearAnalysis.length > 0) {
-                            savedBill = await Bill.findByIdAndUpdate(savedBill._id, { yearOverYearAnalysis }, { new: true });
-                            responsePayload.bill = savedBill;
-                        }
+                    let fieldsToCompare;
+                    if (billType === 'heizung') {
+                        fieldsToCompare = ['heizkosten_gesamt', 'grundkosten', 'verbrauchskosten', 'warmwasserkosten', 'verbrauchseinheiten', 'final_balance'];
+                    } else if (billType === 'energie') {
+                        fieldsToCompare = ['brennstoffkosten', 'heizkosten_gesamt', 'warmwasserkosten', 'kaltwasserkosten', 'niederschlagswasser', 'co2_kostenanteil', 'ihr_kostenanteil', 'final_balance'];
+                    } else if (billType === 'nebenkosten') {
+                        fieldsToCompare = ['frischwasser', 'abwasser', 'muellgebuehren', 'hausmeister', 'heizkosten', 'summe_umlagefaehig_ohne_heizung', 'vorauszahlungen', 'final_balance'];
+                    } else {
+                        fieldsToCompare = ['betriebskosten_umlagefaehig', 'betriebskosten_nicht_umlagefaehig', 'heizkosten', 'advance_total', 'final_balance'];
                     }
-                } catch (saveErr) {
-                    console.error("Error saving bill:", saveErr);
+
+                    for (const field of fieldsToCompare) {
+                        let comparisonPrevValue = parseFloat(previousAbrechnung[field]) || 0;
+                        const comparisonCurrValue = parseFloat(currentAbrechnung[field]) || 0;
+
+                        if (Math.abs(comparisonPrevValue) < 0.01 && Math.abs(comparisonCurrValue) < 0.01) continue;
+
+                        const isNewField = comparisonPrevValue === 0 && comparisonCurrValue > 0;
+                        let deviationPercent = 0;
+                        if (!isNewField && comparisonPrevValue !== 0) {
+                            deviationPercent = ((comparisonCurrValue - comparisonPrevValue) / Math.abs(comparisonPrevValue)) * 100;
+                        }
+                        const flagged = !isNewField && Math.abs(deviationPercent) > 10;
+
+                        yearOverYearAnalysis.push({
+                            category: field.replace(/_/g, ' '),
+                            previousYear: comparisonPrevValue,
+                            currentYear: comparisonCurrValue,
+                            deviationPercent: isNewField ? null : Math.round(deviationPercent * 100) / 100,
+                            flagged
+                        });
+                    }
+
+                    if (yearOverYearAnalysis.length > 0) {
+                        savedBill = await Bill.findByIdAndUpdate(savedBill._id, { yearOverYearAnalysis }, { new: true });
+                        responsePayload.bill = savedBill;
+                    }
                 }
+            } catch (saveErr) {
+                console.error("Error saving bill:", saveErr);
             }
         }
+
 
         if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
         res.json(responsePayload);
@@ -186,11 +195,12 @@ router.get('/', auth, async (req, res) => {
     try {
         let query = {};
         if (req.user.role === 'admin' || req.user.role === 'property_manager') {
-            if (req.query.property) query.property = req.query.property;
+            if (req.query.buildingId) {
+                query.building = req.query.buildingId;
+            }
             if (req.query.tenant) query.tenant = req.query.tenant;
         } else {
             query = { tenant: req.user.id };
-            if (req.query.property) query.property = req.query.property;
         }
         const docs = await Document.find(query).sort({ uploadDate: -1 }).lean();
         const docsWithBills = await Promise.all(docs.map(async (doc) => {

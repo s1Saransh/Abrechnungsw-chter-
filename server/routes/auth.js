@@ -3,13 +3,14 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Apartment = require('../models/Apartment');
 const auth = require('../middleware/auth');
 
 // @route   POST api/auth/register
 // @desc    Register user
 // @access  Public
 router.post('/register', async (req, res) => {
-    const { username, email, password, role } = req.body;
+    const { username, email, password, role, apartmentId } = req.body;
 
     try {
         // Check if user with email already exists
@@ -24,6 +25,19 @@ router.post('/register', async (req, res) => {
             return res.status(400).json({ message: 'Benutzername wird bereits verwendet' });
         }
 
+        // Validate Secret Code
+        const { secretCode } = req.body;
+        let expectedSecret = '';
+
+        if (role === 'admin') expectedSecret = process.env.ADMIN_SECRET;
+        else if (role === 'property_manager') expectedSecret = process.env.MANAGER_SECRET;
+        else if (role === 'tenant') expectedSecret = process.env.TENANT_SECRET;
+
+        // If a secret is configured for the role, check it
+        if (expectedSecret && secretCode !== expectedSecret) {
+            return res.status(400).json({ message: 'Ungültiger Registrierungscode für diese Rolle.' });
+        }
+
         user = new User({
             username,
             email,
@@ -35,6 +49,14 @@ router.post('/register', async (req, res) => {
         user.password = await bcrypt.hash(password, salt);
 
         await user.save();
+
+        // If tenant selected an apartment, assign it
+        if (apartmentId && role === 'tenant') {
+            await Apartment.findByIdAndUpdate(
+                apartmentId,
+                { $set: { tenant: user.id } }
+            );
+        }
 
         const payload = {
             user: {
@@ -112,6 +134,30 @@ router.get('/user', auth, async (req, res) => {
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
+    }
+});
+
+// @route   POST api/auth/forgot-password
+// @desc    Request password reset
+// @access  Public
+router.post('/forgot-password', async (req, res) => {
+    const { email } = req.body;
+
+    try {
+        const user = await User.findOne({ email });
+
+        // Always return success to prevent email enumeration
+        // In production, you would send an email with a reset link
+        if (user) {
+            // TODO: Generate reset token and send email
+            // For now, just log that a reset was requested
+            console.log(`Password reset requested for: ${email}`);
+        }
+
+        res.json({ message: 'Wenn ein Konto mit dieser E-Mail existiert, wurde eine E-Mail gesendet.' });
+    } catch (err) {
+        console.error('Forgot Password Error:', err);
+        res.status(500).send('Server error');
     }
 });
 

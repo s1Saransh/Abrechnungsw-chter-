@@ -50,9 +50,11 @@ const Home = () => {
                         {/* Nav Links */}
                         <div className="flex items-center space-x-8">
                             <div className="hidden md:flex items-center space-x-6">
-                                <Link to={user ? "/dashboard" : "/login"} className={`text-sm font-medium transition-colors ${isDark ? 'text-slate-400 hover:text-cyan-400' : 'text-slate-600 hover:text-slate-900'}`}>
-                                    Dashboard
-                                </Link>
+                                {user && (
+                                    <Link to="/dashboard" className={`text-sm font-medium transition-colors ${isDark ? 'text-slate-400 hover:text-cyan-400' : 'text-slate-600 hover:text-slate-900'}`}>
+                                        Dashboard
+                                    </Link>
+                                )}
                                 <a href="#features" className={`text-sm font-medium transition-colors ${isDark ? 'text-slate-400 hover:text-cyan-400' : 'text-slate-600 hover:text-slate-900'}`}>Features</a>
                                 <button onClick={() => document.getElementById('faq').scrollIntoView({ behavior: 'smooth' })} className={`text-sm font-medium transition-colors ${isDark ? 'text-slate-400 hover:text-cyan-400' : 'text-slate-600 hover:text-slate-900'}`}>
                                     FAQ

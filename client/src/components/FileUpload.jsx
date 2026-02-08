@@ -7,21 +7,55 @@ const FileUpload = ({ onUploadSuccess }) => {
     const [dragActive, setDragActive] = useState(false);
     const [selectedFile, setSelectedFile] = useState(null);
     const [billType, setBillType] = useState('hausgeld'); // Default to Hausgeldabrechnung
-    const [properties, setProperties] = useState([]);
-    const [selectedProperty, setSelectedProperty] = useState('');
 
-    // Fetch properties on mount
+    // Building and Apartment state
+    const [buildings, setBuildings] = useState([]);
+    const [apartments, setApartments] = useState([]);
+    const [selectedBuilding, setSelectedBuilding] = useState('');
+    const [selectedApartment, setSelectedApartment] = useState('');
+    const [loadingBuildings, setLoadingBuildings] = useState(false);
+    const [loadingApartments, setLoadingApartments] = useState(false);
+
+    // Fetch buildings on mount
     useEffect(() => {
-        const fetchProperties = async () => {
+        const fetchBuildings = async () => {
+            setLoadingBuildings(true);
             try {
-                const res = await axios.get('/api/properties');
-                setProperties(res.data);
+                const res = await axios.get('/api/buildings');
+                setBuildings(res.data);
             } catch (err) {
-                console.error('Error fetching properties', err);
+                console.error('Error fetching buildings', err);
+            } finally {
+                setLoadingBuildings(false);
             }
         };
-        fetchProperties();
+        fetchBuildings();
     }, []);
+
+    // Fetch apartments when building is selected
+    useEffect(() => {
+        const fetchApartments = async () => {
+            if (!selectedBuilding) {
+                setApartments([]);
+                setSelectedApartment('');
+                return;
+            }
+
+            setLoadingApartments(true);
+            try {
+                const token = localStorage.getItem('token');
+                const res = await axios.get(`/api/apartments?buildingId=${selectedBuilding}`, {
+                    headers: { 'x-auth-token': token }
+                });
+                setApartments(res.data);
+            } catch (err) {
+                console.error('Error fetching apartments:', err);
+            } finally {
+                setLoadingApartments(false);
+            }
+        };
+        fetchApartments();
+    }, [selectedBuilding]);
 
     // Bill type options
     const billTypes = [
@@ -63,8 +97,12 @@ const FileUpload = ({ onUploadSuccess }) => {
         const formData = new FormData();
         formData.append('file', file);
         formData.append('billType', billType); // Send bill type to backend
-        if (selectedProperty) {
-            formData.append('propertyId', selectedProperty); // Send property ID
+
+        if (selectedBuilding) {
+            formData.append('buildingId', selectedBuilding);
+        }
+        if (selectedApartment) {
+            formData.append('apartmentId', selectedApartment);
         }
 
         setUploading(true);
@@ -97,25 +135,50 @@ const FileUpload = ({ onUploadSuccess }) => {
                     <p className="text-slate-500">Laden Sie Ihre Abrechnung als PDF hoch</p>
                 </div>
 
-                {/* Property Selector */}
-                {properties.length > 0 && (
-                    <div className="mb-6">
-                        <label className="block text-sm font-medium text-slate-700 mb-2">
-                            Immobilie auswählen (Optional)
-                        </label>
-                        <select
-                            value={selectedProperty}
-                            onChange={(e) => setSelectedProperty(e.target.value)}
-                            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none text-slate-700"
-                        >
-                            <option value="">Keine Immobilie zuweisen</option>
-                            {properties.map(prop => (
-                                <option key={prop._id} value={prop._id}>
-                                    {prop.name} {prop.unitLocation ? `(${prop.unitLocation})` : ''}
-                                </option>
-                            ))}
-                        </select>
-                        <p className="text-xs text-slate-400 mt-1">
+                {/* Building and Apartment Selector */}
+                {buildings.length > 0 && (
+                    <div className="space-y-4 mb-6">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">
+                                Gebäude auswählen (Optional)
+                            </label>
+                            <select
+                                value={selectedBuilding}
+                                onChange={(e) => setSelectedBuilding(e.target.value)}
+                                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none text-slate-700"
+                                disabled={loadingBuildings}
+                            >
+                                <option value="">Kein Gebäude ausgewählt</option>
+                                {buildings.map(b => (
+                                    <option key={b._id} value={b._id}>
+                                        {b.name} {b.address?.city ? `(${b.address.city})` : ''}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {selectedBuilding && apartments.length > 0 && (
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-2">
+                                    Wohnung auswählen (Optional)
+                                </label>
+                                <select
+                                    value={selectedApartment}
+                                    onChange={(e) => setSelectedApartment(e.target.value)}
+                                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none text-slate-700"
+                                    disabled={loadingApartments}
+                                >
+                                    <option value="">Keine Wohnung ausgewählt</option>
+                                    {apartments.map(apt => (
+                                        <option key={apt._id} value={apt._id}>
+                                            {apt.name} {apt.miteigentumsanteil ? `(${apt.miteigentumsanteil}%)` : ''}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
+
+                        <p className="text-xs text-slate-400">
                             Weisen Sie die Abrechnung einer Immobilie zu, um den automatischen Jahresvergleich zu aktivieren.
                         </p>
                     </div>
@@ -132,8 +195,8 @@ const FileUpload = ({ onUploadSuccess }) => {
                                 key={type.value}
                                 onClick={() => setBillType(type.value)}
                                 className={`relative flex items-center p-3 rounded-xl border-2 transition-all text-left ${billType === type.value
-                                        ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-500/20'
-                                        : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'
+                                    ? 'border-blue-500 bg-blue-50/50 ring-1 ring-blue-500/20'
+                                    : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'
                                     }`}
                             >
                                 <div className={`w-4 h-4 rounded-full border-2 mr-3 flex items-center justify-center ${billType === type.value ? 'border-blue-500' : 'border-slate-300'
@@ -157,8 +220,8 @@ const FileUpload = ({ onUploadSuccess }) => {
                 {/* Upload Area */}
                 <form
                     className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${dragActive
-                            ? "border-blue-500 bg-blue-50 scale-[1.02]"
-                            : "border-slate-200 hover:border-blue-300 hover:bg-slate-50/50"
+                        ? "border-blue-500 bg-blue-50 scale-[1.02]"
+                        : "border-slate-200 hover:border-blue-300 hover:bg-slate-50/50"
                         }`}
                     onDragEnter={handleDrag}
                     onDragLeave={handleDrag}
@@ -206,8 +269,8 @@ const FileUpload = ({ onUploadSuccess }) => {
 
                 {message && (
                     <div className={`mt-6 p-4 rounded-xl text-center text-sm font-medium ${message.includes('Error') || message.includes('Fehler')
-                            ? 'bg-red-50 text-red-600 border border-red-100'
-                            : 'bg-green-50 text-green-600 border border-green-100'
+                        ? 'bg-red-50 text-red-600 border border-red-100'
+                        : 'bg-green-50 text-green-600 border border-green-100'
                         }`}>
                         {message}
                     </div>

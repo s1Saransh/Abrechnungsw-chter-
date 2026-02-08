@@ -29,21 +29,31 @@ const AdminChatbot = () => {
         setInput('');
         setLoading(true);
 
+        // Keep focus on input
+        if (inputRef.current) {
+            inputRef.current.focus();
+        }
+
         try {
-            // Filter out system message and current message for history
-            const history = messages.filter(m => m.role !== 'system');
-            const res = await axios.post('/api/chatbot/ask', {
-                question: userMessage.content,
-                history: history
+            const token = localStorage.getItem('token');
+            const res = await axios.post('/api/chatbot/ask', { message: input }, {
+                headers: { 'x-auth-token': token }
             });
-            const botMessage = { role: 'assistant', content: res.data.answer };
+
+            const botMessage = { role: 'assistant', content: res.data.response };
             setMessages(prev => [...prev, botMessage]);
         } catch (err) {
-            console.error('Chat error:', err);
-            const errorMessage = { role: 'assistant', content: 'Entschuldigung, ich konnte keine Antwort abrufen. Bitte versuchen Sie es später erneut.' };
+            console.error(err);
+            const errorMessage = { role: 'assistant', content: "Entschuldigung, ich habe ein Problem. Bitte versuchen Sie es später erneut." };
             setMessages(prev => [...prev, errorMessage]);
         } finally {
             setLoading(false);
+            // Ensure focus is kept even after async operation
+            setTimeout(() => {
+                if (inputRef.current) {
+                    inputRef.current.focus();
+                }
+            }, 0);
         }
     };
 

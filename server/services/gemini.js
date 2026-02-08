@@ -418,7 +418,9 @@ ${text}
 };
 
 const Bill = require('../models/Bill');
-const Property = require('../models/Property');
+const Building = require('../models/Building');
+const User = require('../models/User');
+const Apartment = require('../models/Apartment');
 
 // Helper to calculate tokens or just safe slice
 const simplifyBill = (bill) => ({
@@ -435,18 +437,54 @@ const tools = [
   {
     functionDeclarations: [
       {
-        name: "get_all_properties",
-        description: "Get a list of all managed properties with names and addresses."
+        name: "get_all_buildings",
+        description: "Get a list of all managed buildings with names and addresses."
       },
       {
-        name: "search_bills",
-        description: "Search for bills and statements. Use this to find costs, errors, or documents for specific properties or years.",
+        name: "get_users",
+        description: "Get a list of users. Can filter by role (tenant, property_manager, admin) or search by name.",
         parameters: {
           type: "OBJECT",
           properties: {
-            property_name: { type: "STRING", description: "Name of the property to filter by (fuzzy match)" },
+            role: { type: "STRING", description: "Filter by role: 'tenant', 'property_manager', 'admin'" },
+            search_term: { type: "STRING", description: "Search by username or email" }
+          }
+        }
+      },
+      {
+        name: "get_apartments",
+        description: "Get a list of apartments. Can filter by building name (fuzzy match) or availability.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            building_name: { type: "STRING", description: "Name of the building to filter by (partial match allowed)" },
+            available_only: { type: "BOOLEAN", description: "If true, only return apartments without a tenant" }
+          }
+        }
+      },
+      {
+        name: "get_documents",
+        description: "Get a list of uploaded documents. Can filter by tenant name, building name, or date.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            tenant_name: { type: "STRING", description: "Filter by tenant username (fuzzy match)" },
+            building_name: { type: "STRING", description: "Filter by building name (fuzzy match)" },
+            date_from: { type: "STRING", description: "Filter by upload date (YYYY-MM-DD)" }
+          }
+        }
+      },
+      {
+        name: "search_bills",
+        description: "Search for bills and statements. Use this to find costs, errors, or documents for specific buildings or years.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            building_name: { type: "STRING", description: "Name of the building to filter by" },
             year: { type: "NUMBER", description: "The billing year (e.g. 2023)" },
-            has_errors: { type: "BOOLEAN", description: "If true, only return bills with errors/anomalies" }
+            has_errors: { type: "BOOLEAN", description: "If true, only return bills with errors/anomalies" },
+            min_amount: { type: "NUMBER", description: "Minimum bill amount" },
+            max_amount: { type: "NUMBER", description: "Maximum bill amount" }
           }
         }
       }
@@ -464,11 +502,25 @@ const chatWithDatabase = async (query, history = []) => {
     const systemPrompt = [
       {
         role: "user",
-        parts: [{ text: "You are an intelligent Property Management Assistant. You have access to the database via tools. precise. When asked about bills, ALWAYS use search_bills to get the real data. Date: " + new Date().toLocaleDateString() }]
+        parts: [{
+          text: `You are an intelligent Property Management Assistant for "Abrechnungswächter".
+You have direct access to the database via tools.
+Current Date: ${new Date().toLocaleDateString()}
+
+### RULES:
+1. **ALWAYS use tools** to answer questions about data (users, buildings, apartments, documents, bills).
+2. **Be precise**: If you don't find data, say "I couldn't find any data matching [criteria]".
+3. **Complex Queries**: Break down complex questions into multiple tool calls if needed.
+   - Example: "Who lives in Sky Tower?" -> Call get_apartments(building_name="Sky Tower") -> List tenants from the result.
+   - Example: "Show me Bills for John" -> Call get_users(search_term="John") -> Get user ID -> Call get_documents(tenant_name="John").
+4. **Privacy**: Do not reveal passwords or sensitive hashes.
+5. **Language**: Answer in the language of the user's query (usually German).
+
+` }]
       },
       {
         role: "model",
-        parts: [{ text: "Understood. I will use the available tools to fetch real-time data from the database to answer your questions accurately." }]
+        parts: [{ text: "Understood. I am ready to assist with real-time database access." }]
       }
     ];
 
@@ -490,41 +542,134 @@ const chatWithDatabase = async (query, history = []) => {
         console.log("Calling tool:", call.name, call.args);
         let toolResult = null;
 
-        if (call.name === "get_all_properties") {
-          const props = await Property.find().select('name street city units').lean();
-          toolResult = { properties: props };
-        }
-        else if (call.name === "search_bills") {
-          const filter = {};
-          if (call.args.year) filter.year = call.args.year;
-          if (call.args.property_name) {
-            // Find property IDs matching the name first
-            const props = await Property.find({ name: { $regex: call.args.property_name, $options: 'i' } }).select('_id');
-            if (props.length > 0) {
-              filter.property = { $in: props.map(p => p._id) };
-            } else {
-              // If property not found by name, maybe return empty or try searching bill text?
-              // For now, if property name provided but not found, return empty to let AI know.
-              toolResult = { message: "No property found with that name." };
+        try {
+          if (call.name === "get_all_buildings") {
+            const buildings = await Building.find().select('name street city units').lean();
+            toolResult = { count: buildings.length, buildings: buildings };
+          }
+          else if (call.name === "get_users") {
+            const filter = {};
+            if (call.args.role) filter.role = call.args.role;
+            if (call.args.search_term) {
+              filter.$or = [
+                { username: { $regex: call.args.search_term, $options: 'i' } },
+                { email: { $regex: call.args.search_term, $options: 'i' } }
+              ];
+            }
+            const users = await User.find(filter).select('username email role').lean();
+            toolResult = { count: users.length, users: users };
+          }
+          else if (call.name === "get_apartments") {
+            const filter = {};
+            if (call.args.available_only) filter.tenant = null;
+
+            if (call.args.building_name) {
+              const buildings = await Building.find({ name: { $regex: call.args.building_name, $options: 'i' } }).select('_id');
+              if (buildings.length > 0) {
+                filter.building = { $in: buildings.map(b => b._id) };
+              } else {
+                toolResult = { message: "No building found with that name." };
+              }
+            }
+
+            if (!toolResult) {
+              const apartments = await Apartment.find(filter)
+                .populate('building', 'name')
+                .populate('tenant', 'username email')
+                .lean();
+              toolResult = { count: apartments.length, apartments: apartments };
             }
           }
-          if (call.args.has_errors) {
-            filter['anomalies.0'] = { $exists: true };
-          }
+          else if (call.name === "get_documents") {
+            const filter = {};
 
-          if (!toolResult) { // If valid filter
-            const bills = await Bill.find(filter)
-              .sort({ year: -1 })
-              .populate('property', 'name street')
-              .populate('document', 'uploadDate')
-              .lean();
+            // Filter by Tenant Name
+            if (call.args.tenant_name) {
+              const users = await User.find({ username: { $regex: call.args.tenant_name, $options: 'i' } }).select('_id');
+              if (users.length > 0) {
+                filter.tenant = { $in: users.map(u => u._id) };
+              } else {
+                toolResult = { message: `No tenant found matching "${call.args.tenant_name}"` };
+              }
+            }
 
-            // Simplify for context
-            toolResult = {
-              count: bills.length,
-              bills: bills.map(simplifyBill)
-            };
+            // Filter by Building Name
+            if (!toolResult && call.args.building_name) {
+              const buildings = await Building.find({ name: { $regex: call.args.building_name, $options: 'i' } }).select('_id');
+              if (buildings.length > 0) {
+                filter.building = { $in: buildings.map(b => b._id) };
+              } else {
+                toolResult = { message: `No building found matching "${call.args.building_name}"` };
+              }
+            }
+
+            // Filter by Date
+            if (!toolResult && call.args.date_from) {
+              filter.uploadDate = { $gte: new Date(call.args.date_from) };
+            }
+
+            if (!toolResult) {
+              const docs = await require('../models/Document').find(filter)
+                .populate('tenant', 'username')
+                .populate('building', 'name')
+                .sort({ uploadDate: -1 })
+                .limit(20)
+                .lean();
+
+              toolResult = {
+                count: docs.length,
+                documents: docs.map(d => ({
+                  name: d.documentName || d.originalName,
+                  tenant: d.tenant?.username || 'Unknown',
+                  building: d.building?.name || 'N/A',
+                  date: d.uploadDate
+                }))
+              };
+            }
           }
+          else if (call.name === "search_bills") {
+            const filter = {};
+            if (call.args.year) filter.year = call.args.year;
+
+            if (call.args.building_name) {
+              const buildings = await Building.find({ name: { $regex: call.args.building_name, $options: 'i' } }).select('_id');
+              if (buildings.length > 0) {
+                filter.building = { $in: buildings.map(b => b._id) };
+              } else {
+                toolResult = { message: "No building found with that name." };
+              }
+            }
+
+            if (call.args.has_errors) {
+              filter['anomalies.0'] = { $exists: true };
+            }
+
+            if (!toolResult) { // If valid filter
+              const bills = await Bill.find(filter)
+                .sort({ year: -1 })
+                .populate('building', 'name address')
+                .populate('document', 'uploadDate')
+                .lean();
+
+              // Filter by amount in memory (since amounts are strings in db mostly, but simplifiedBill converts them)
+              let simplified = bills.map(simplifyBill);
+
+              if (call.args.min_amount !== undefined) {
+                simplified = simplified.filter(b => parseFloat(b.amount) >= call.args.min_amount);
+              }
+              if (call.args.max_amount !== undefined) {
+                simplified = simplified.filter(b => parseFloat(b.amount) <= call.args.max_amount);
+              }
+
+              toolResult = {
+                count: simplified.length,
+                bills: simplified
+              };
+            }
+          }
+        } catch (toolError) {
+          console.error("Tool Execution Error:", toolError);
+          toolResult = { error: "Failed to execute tool", details: toolError.message };
         }
 
         toolParts.push({

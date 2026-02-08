@@ -1,27 +1,23 @@
 const mongoose = require('mongoose');
 
-const PropertySchema = new mongoose.Schema({
+const ApartmentSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true
     },
-    unitLocation: {
-        type: String,
+    building: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Building',
         required: true
     },
-    owner: {
+    tenant: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true
+        default: null
     },
     miteigentumsanteil: {
         type: Number,
         default: 0
-    },
-    address: {
-        street: String,
-        city: String,
-        postalCode: String
     },
     createdAt: {
         type: Date,
@@ -29,4 +25,4 @@ const PropertySchema = new mongoose.Schema({
     }
 });
 
-module.exports = mongoose.model('Property', PropertySchema);
+module.exports = mongoose.model('Apartment', ApartmentSchema);

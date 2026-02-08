@@ -8,8 +8,10 @@ import Dashboard from './pages/Dashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import AnalysisPage from './pages/AnalysisPage';
 import HistoryPage from './pages/HistoryPage';
-import PropertiesPage from './pages/PropertiesPage';
 import ComparisonPage from './pages/ComparisonPage';
+import UsersPage from './pages/UsersPage';
+import PropertiesPage from './pages/PropertiesPage';
+import ForgotPassword from './pages/ForgotPassword';
 import AdminChatbot from './components/AdminChatbot';
 
 const PrivateRoute = ({ children }) => {
@@ -57,6 +59,7 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route
                         path="/dashboard"
                         element={
@@ -89,19 +92,28 @@ function App() {
                             </PrivateRoute>
                         }
                     />
-                    <Route
-                        path="/properties"
-                        element={
-                            <PrivateRoute>
-                                <PropertiesPage />
-                            </PrivateRoute>
-                        }
-                    />
+
                     <Route
                         path="/comparison"
                         element={
                             <PrivateRoute>
                                 <ComparisonPage />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/users"
+                        element={
+                            <PrivateRoute>
+                                <UsersPage />
+                            </PrivateRoute>
+                        }
+                    />
+                    <Route
+                        path="/properties"
+                        element={
+                            <PrivateRoute>
+                                <PropertiesPage />
                             </PrivateRoute>
                         }
                     />

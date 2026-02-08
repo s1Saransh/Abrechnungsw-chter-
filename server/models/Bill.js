@@ -11,9 +11,14 @@ const BillSchema = new mongoose.Schema({
         ref: 'User',
         required: true
     },
-    property: {
+
+    building: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Property'
+        ref: 'Building'
+    },
+    apartment: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Apartment'
     },
     year: {
         type: Number

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const Bill = require('../models/Bill');
-const Property = require('../models/Property');
+
 const { chatWithDatabase } = require('../services/gemini');
 
 // @route   POST api/chatbot/ask

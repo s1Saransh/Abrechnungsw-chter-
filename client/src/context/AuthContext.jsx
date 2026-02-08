@@ -34,12 +34,12 @@ export const AuthProvider = ({ children }) => {
         return res.data.user;
     };
 
-    const register = async (username, email, password, role) => {
-        const res = await axios.post('/api/auth/register', { username, email, password, role });
+    const register = async (username, email, password, role, secretCode, apartmentId = null) => {
+        const res = await axios.post('/api/auth/register', { username, email, password, role, secretCode, apartmentId });
         localStorage.setItem('token', res.data.token);
         axios.defaults.headers.common['x-auth-token'] = res.data.token;
         // After register, we might want to fetch full user object or just set what we have
-        // For now, let's assume the backend returns the token and we can fetch user or set it
+        // For now, let's assume the backend returns the token and we can fetch user or decode token
         // The current backend register returns { token }, so we need to fetch user or decode token
         // Let's just call loadUser logic or set a basic user object
         const userRes = await axios.get('/api/auth/user');

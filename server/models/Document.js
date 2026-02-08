@@ -24,9 +24,14 @@ const DocumentSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     },
-    property: {
+
+    building: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Property'
+        ref: 'Building'
+    },
+    apartment: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Apartment'
     }
 });
 

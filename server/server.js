@@ -8,8 +8,13 @@ dotenv.config();
 
 const authRoutes = require('./routes/auth');
 const documentRoutes = require('./routes/documents');
-const propertyRoutes = require('./routes/properties');
+
 const chatbotRoutes = require('./routes/chatbot');
+const buildingRoutes = require('./routes/buildings');
+const apartmentRoutes = require('./routes/apartments');
+const userRoutes = require('./routes/users');
+const searchRoutes = require('./routes/search');
+const adminRoutes = require('./routes/admin'); // Added adminRoutes import
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -35,8 +40,13 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/abrechnun
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/documents', documentRoutes);
-app.use('/api/properties', propertyRoutes);
+
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/buildings', buildingRoutes);
+app.use('/api/apartments', apartmentRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Serve static assets in production
 if (process.env.NODE_ENV === 'production') {

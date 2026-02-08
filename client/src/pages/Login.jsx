@@ -100,6 +100,12 @@ const Login = () => {
                         </button>
                     </form>
 
+                    <div className="text-center">
+                        <Link to="/forgot-password" className="text-sm text-slate-400 hover:text-cyan-400 transition-colors">
+                            Passwort vergessen?
+                        </Link>
+                    </div>
+
                     <div className="text-center text-sm text-slate-400">
                         Don't have an account?{' '}
                         <Link to="/register" className="text-cyan-500 hover:text-cyan-400 font-medium">
