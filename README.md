@@ -33,7 +33,7 @@
 
 - 🏠 **Hausgeldabrechnungen** (Homeowner Association Bills)
 - 🔥 **Heizkostenabrechnungen** (Heating Cost Bills)
-- ⚡ **Energieabrechnungen** (Energy Bills - KALO/Techem)
+- ⚡ **Energieabrechnungen** (Energy Bills - KALO/Techem/ista)
 - 📊 **Nebenkostenabrechnungen** (Rental Operating Cost Statements)
 
 ---
@@ -41,26 +41,30 @@
 ## ✨ Features
 
 ### 📄 Document Processing
-- **PDF Upload** with drag-and-drop support
-- **OCR Text Extraction** using Tesseract.js with German language support
-- **PDF Rendering** using Puppeteer for accurate text extraction
+- **PDF Upload** with drag-and-drop support.
+- **OCR Text Extraction** using Tesseract.js with German language support.
+- **Intelligent Processing**: PDF rendering using Puppeteer for high-accuracy text extraction.
 
 ### 🤖 AI Analysis
-- **Gemini 1.5 Flash** integration for intelligent bill auditing
-- **Error Detection** for calculation mistakes
-- **Anomaly Flagging** for unusual charges
-- **Legal Compliance Checks** (§556 BGB for Nebenkosten)
+- **Gemini 1.5 Flash** integration for intelligent bill auditing.
+- **Error Detection**: Identifies calculation mistakes and logical inconsistencies.
+- **Anomaly Flagging**: Flags unusual charges based on historical data or standard benchmarks.
+- **Legal Compliance**: Basic checks for German residency laws and operating cost regulations (§556 BGB).
+
+### 🔍 Global Search
+- **Universal Search**: Quickly find Buildings, Apartments, Users, or specific Documents from the Navbar.
+- **Fuzzy Matching**: Intelligent search that handles partial names and minor typos.
 
 ### 📊 Comparison & Analytics
-- **Year-over-Year Comparison** with deviation analysis
-- **Automatic Comparison** on new bill upload
-- **Manual Comparison** between any two bills
-- **Cost History Charts** with trend visualization
+- **Year-over-Year Comparison**: Automatically calculates deviations between consecutive years.
+- **Cost History**: Visualize expense trends across multiple years with interactive charts.
+- **Verbrauchsanalyse**: Specific breakdown of consumption-based costs (heating, energy).
 
-### 👥 Multi-User System
-- **Role-based Access Control** (Tenant, Admin)
-- **Property Management** with tenant assignment
-- **Admin Dashboard** with AI chatbot for data queries
+### 👥 Property & User Management
+- **Building & Apartment Hierarchy**: Structured management of real estate assets.
+- **Role-based Access Control** (Tenant, Admin, Manager).
+- **Admin Dashboard**: Modernized overview with stats, quick actions, and a robust AI chatbot.
+- **Modern UI**: Floating glassmorphism design for a premium user experience.
 
 ### 🔐 Security
 - **JWT Authentication** with secure token handling
@@ -111,66 +115,56 @@ Teamprojekt/
 │   ├── 📁 public/               # Static assets
 │   ├── 📁 src/
 │   │   ├── 📁 components/       # Reusable UI components
-│   │   │   ├── AdminChatbot.jsx    # AI chatbot for admins
-│   │   │   ├── AnalysisResult.jsx  # Bill analysis display
-│   │   │   ├── FileUpload.jsx      # File upload component
-│   │   │   └── Navbar.jsx          # Navigation bar
+│   │   │   ├── AdminChatbot.jsx    # Robust AI chatbot for admins
+│   │   │   ├── AnalysisResult.jsx  # Detailed bill analysis display
+│   │   │   ├── FileUpload.jsx      # Multi-step file upload component
+│   │   │   └── Navbar.jsx          # Redesigned Glassmorphism Navbar
 │   │   │
 │   │   ├── 📁 context/          # React Context providers
-│   │   │   └── AuthContext.jsx     # Authentication state
+│   │   │   └── AuthContext.jsx     # Global authentication & user state
 │   │   │
 │   │   ├── 📁 pages/            # Page components
-│   │   │   ├── AdminDashboard.jsx  # Admin control panel
-│   │   │   ├── AnalysisPage.jsx    # Document analysis view
-│   │   │   ├── ComparisonPage.jsx  # Bill comparison
-│   │   │   ├── Dashboard.jsx       # User dashboard
-│   │   │   ├── HistoryPage.jsx     # Document history
-│   │   │   ├── Home.jsx            # Landing page
-│   │   │   ├── Login.jsx           # Login form
-│   │   │   ├── PropertiesPage.jsx  # Property management
-│   │   │   └── Register.jsx        # Registration form
+│   │   │   ├── AdminDashboard.jsx  # Admin stats & activity overview
+│   │   │   ├── AnalysisPage.jsx    # Real-time document analysis view
+│   │   │   ├── ComparisonPage.jsx  # Year-over-year deviation comparison
+│   │   │   ├── Dashboard.jsx       # User/Tenant document overview
+│   │   │   ├── HistoryPage.jsx     # Interactive cost history charts
+│   │   │   ├── ForgotPassword.jsx  # Password recovery flow
+│   │   │   ├── PropertiesPage.jsx  # Building & Apartment management
+│   │   │   └── UsersPage.jsx       # Admin user & role management
 │   │   │
-│   │   ├── 📁 tests/            # Frontend tests (Vitest)
-│   │   ├── App.jsx              # Main app component
-│   │   ├── main.jsx             # Entry point
-│   │   └── index.css            # Global styles
+│   │   ├── App.jsx              # Main routing & layout
+│   │   └── index.css            # Design system & Tailwind styles
 │   │
-│   ├── index.html               # HTML template
-│   ├── package.json             # Frontend dependencies
 │   └── vite.config.js           # Vite configuration
 │
 ├── 📁 server/                    # Node.js Backend
-│   ├── 📁 middleware/           # Express middlewares
-│   │   └── auth.js                 # JWT verification
-│   │
 │   ├── 📁 models/               # Mongoose schemas
-│   │   ├── Bill.js                 # Bill analysis data
-│   │   ├── Document.js             # Uploaded documents
-│   │   ├── Property.js             # Properties
-│   │   └── User.js                 # User accounts
+│   │   ├── Building.js             # Real estate assets
+│   │   ├── Apartment.js            # Individual units & tenant links
+│   │   ├── User.js                 # Unified user accounts & roles
+│   │   ├── Document.js             # Uploaded file metadata
+│   │   └── Bill.js                 # Extracted AI analysis results
 │   │
 │   ├── 📁 routes/               # API endpoints
-│   │   ├── auth.js                 # Authentication routes
-│   │   ├── chatbot.js              # AI chatbot routes
-│   │   ├── documents.js            # Document management
-│   │   └── properties.js           # Property management
+│   │   ├── auth.js                 # Registration & Login logic
+│   │   ├── admin.js                # System stats & global metrics
+│   │   ├── search.js               # Global fuzzy search implementation
+│   │   ├── buildings.js            # Building CRUD operations
+│   │   ├── apartments.js           # Apartment CRUD & assignments
+│   │   ├── users.js                # Admin user management
+│   │   ├── documents.js            # PDF processing & analysis
+│   │   └── chatbot.js              # Gemini-powered intelligent tools
 │   │
-│   ├── 📁 services/             # Business logic
-│   │   ├── gemini.js               # Gemini AI integration
-│   │   └── ocr.js                  # OCR processing
+│   ├── 📁 services/             # Core logic services
+│   │   ├── gemini.js               # Advanced tool-calling AI service
+│   │   └── ocr.js                  # Tesseract OCR pipeline
 │   │
-│   ├── 📁 tests/                # Backend tests (Jest)
-│   ├── 📁 uploads/              # Uploaded files (temp)
-│   ├── server.js                # Express server entry
-│   ├── package.json             # Backend dependencies
-│   └── .env                     # Environment variables
+│   ├── server.js                # Express app configuration
+│   └── .env                     # Local environment (NEVER COMMITTED)
 │
-├── Dockerfile                   # Docker configuration
-├── package.json                 # Root package.json
-├── DEPLOYMENT.md               # Deployment guide
-├── WEEKLY_REPORT.md            # Project progress report
-└── README.md                   # This file
-```
+└── Dockerfile                   # Deployment configuration
+
 
 ---
 
@@ -314,35 +308,36 @@ NODE_ENV=production npm start
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/auth/register` | Register new user |
-| POST | `/api/auth/login` | Login user |
-| GET | `/api/auth/user` | Get current user |
+| POST | `/api/auth/register` | Register new user with Secret Code |
+| POST | `/api/auth/login` | Secure JWT Login |
+| POST | `/api/auth/forgot-password` | Request password reset |
 
-### Documents
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/documents/upload` | Upload & analyze document |
-| GET | `/api/documents` | List all documents |
-| GET | `/api/documents/:id` | Get single document |
-| DELETE | `/api/documents/:id` | Delete document |
-| POST | `/api/documents/compare` | Compare two documents |
-
-### Properties
+### Buildings & Apartments
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/properties` | List all properties |
-| POST | `/api/properties` | Create property |
-| PUT | `/api/properties/:id` | Update property |
-| DELETE | `/api/properties/:id` | Delete property |
-| POST | `/api/properties/:id/tenants` | Assign tenants |
+| GET | `/api/buildings` | List all buildings for selection |
+| POST | `/api/buildings` | Create building (Admin Only) |
+| GET | `/api/apartments` | List apartments by building |
+| POST | `/api/apartments` | Create apartment (Admin Only) |
 
-### Chatbot
+### Admin & Users
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/chatbot` | Send message to AI chatbot |
+| GET | `/api/admin/stats` | Dashboard metrics & activity |
+| GET | `/api/users` | List all users (Admin Only) |
+| POST | `/api/users` | Create user with assignments |
+| GET | `/api/search` | Global fuzzy search |
+
+### Analysis
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/documents/upload` | Multi-page OCR & AI Analysis |
+| GET | `/api/documents` | List user's documents |
+| POST | `/api/documents/compare` | Compare two specific bills |
+| POST | `/api/chatbot/ask` | Tool-calling enabled AI Chat |
 
 ---
 
