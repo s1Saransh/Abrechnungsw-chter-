@@ -56,12 +56,24 @@ const BillSchema = new mongoose.Schema({
         verbrauchseinheiten: { type: Number, default: 0.00 },
         preis_pro_einheit: { type: Number, default: 0.00 },
 
+        // Energie bill specific fields (KALO, Techem, ista)
+        brennstoffkosten: { type: Number, default: 0.00 },
+        brennstoff_menge_kwh: { type: Number, default: 0.00 },
+        kaltwasserkosten: { type: Number, default: 0.00 },
+        niederschlagswasser: { type: Number, default: 0.00 },
+        abrechnungsservice: { type: Number, default: 0.00 },
+        co2_kostenanteil: { type: Number, default: 0.00 },
+        nutzerbezogene_kosten: { type: Number, default: 0.00 },
+        gesamtkosten_liegenschaft: { type: Number, default: 0.00 },
+        ihr_kostenanteil: { type: Number, default: 0.00 },
+        vorauszahlungen: { type: Number, default: 0.00 },
+
         // Standard Hausgeld/Nebenkosten fields
         betriebskosten_umlagefaehig: { type: Number, default: 0.00 },
         betriebskosten_nicht_umlagefaehig: { type: Number, default: 0.00 },
         abzgl_einnahmen: { type: Number, default: 0.00 },
         abzgl_entnahme_aus_ruecklage: { type: Number, default: 0.00 },
-        heizkosten: { type: Number, default: 0.00 }, // Generic placeholder often used in Hausgeld
+        heizkosten: { type: Number, default: 0.00 },
         abzgl_hausgeldvorschuesse: { type: Number, default: 0.00 },
         betriebskosten_anpassung_der_vorschuesse: { type: Number, default: 0.00 },
         zufuehrung_zur_instandhaltung: { type: Number, default: 0.00 },

@@ -137,27 +137,79 @@ ${heizungStructure}
 Return ONLY valid JSON.`;
 
     case 'energie':
-      return `You are an expert Energy Bill Auditor. Your task is to audit German "Energieabrechnungen" (Electricity, Gas, Water bills) and detect anomalies.
+      return `You are an expert German Energy Bill Auditor (KALO, Techem, ista style). Your task is to audit comprehensive "Energieabrechnungen" that include heating, water, and fuel costs.
 
 ${commonRules}
 
-### ENERGY BILL SPECIFIC CHECKS:
-1. **Zählerstandsprüfung (Meter Reading Check)**: Verify (End reading - Start reading) × Price = Total
-2. **Grundgebühr**: Check if base fees are correctly applied
-3. **Arbeitspreis**: Verify consumption charges per kWh/m³
-4. **Steuern und Abgaben**: Check if taxes and levies are correctly calculated
-5. **Abschlagszahlungen**: Verify advance payments match the statement
+### JSON STRUCTURE FOR ENERGIE BILLS:
+{
+  "document_info": {
+    "format_version": "string",
+    "verwalter": "string (e.g. KALO, Techem, ista)",
+    "eigentuemer": "string",
+    "unit_location": "string (Liegenschaft address)",
+    "abrechnungseinheit": "string",
+    "abrechnungszeitraum": "string (e.g. 01.01.2023 - 31.12.2023)",
+    "nutzungszeitraum": "string",
+    "bill_type": "energie"
+  },
+  "errors_found": [
+    {
+      "item": "string",
+      "reported": "string",
+      "correct": "string",
+      "description": "string",
+      "page": integer
+    }
+  ],
+  "abrechnung_database": {
+    "brennstoffkosten": 0.00,
+    "brennstoff_menge_kwh": 0.00,
+    "heizkosten_gesamt": 0.00,
+    "warmwasserkosten": 0.00,
+    "kaltwasserkosten": 0.00,
+    "niederschlagswasser": 0.00,
+    "abrechnungsservice": 0.00,
+    "co2_kostenanteil": 0.00,
+    "nutzerbezogene_kosten": 0.00,
+    "gesamtkosten_liegenschaft": 0.00,
+    "ihr_kostenanteil": 0.00,
+    "vorauszahlungen": 0.00,
+    "final_balance": 0.00
+  }
+}
 
-### COMMON ENERGY ANOMALIES TO FLAG:
-- Meter readings don't match consumption
-- Price per unit significantly differs from market average
-- Double-charged fees
-- Missing credits for overpayments
-- Unusual spikes in consumption
+### EXTRACTION RULES FOR KALO/TECHEM ENERGY BILLS:
+- "brennstoffkosten": Gas/Oil fuel costs (look for "Brennstoffkosten", "Erdgas", "+ Rechnung")
+- "brennstoff_menge_kwh": Total kWh consumed (look for "Menge" or "Mengenangabe in kWh")
+- "heizkosten_gesamt": "Zu verteilende Kosten für Heizung und Wassererwärmung"
+- "warmwasserkosten": "Kosten nur für Warmwasser" (Miete Messanlage)
+- "kaltwasserkosten": "Zu verteilende Kosten für Kaltwasser" (includes Abwasser + Kaltwasser + service)
+- "niederschlagswasser": "Zu verteilende Kosten für Niederschlagswasser"
+- "abrechnungsservice": Service fees for billing
+- "co2_kostenanteil": CO2 cost allocation (usually negative = credit from landlord's share)
+- "nutzerbezogene_kosten": User-specific costs
+- "gesamtkosten_liegenschaft": Total property costs
+- "ihr_kostenanteil": YOUR share (tenant's portion) - this is the key number!
+- "final_balance": Same as ihr_kostenanteil for standalone energy bills
 
-${hausgeldStructure}
+### CRITICAL CALCULATIONS TO VERIFY:
+1. **Brennstoffkosten**: Menge (kWh) × Preis pro kWh should equal the Brennstoffkosten total
+2. **Heizkosten + Warmwasser**: Should add up to "Aufgegebene Kosten für Heizung und Wassererwärmung"
+3. **CO2-Kostenanteil**: Vermieter pays 35-50% based on building efficiency, verify the percentage matches
+4. **Kaltwasser**: Abwasser + Kaltwasser + Service + Miete should equal "Zu verteilende Kosten für Kaltwasser"
+5. **Sum Check**: All "Zu verteilende Kosten" categories should sum to "Gesamtkosten der Liegenschaft"
+
+### ONLY FLAG ACTUAL ERRORS (difference > 1€ AND > 1%):
+- Calculation mistakes in subtotals
+- Wrong CO2 percentage applied
+- Meter readings that don't match consumption
+- Duplicate charges
+- If everything is correct, return: "errors_found": []
 
 Return ONLY valid JSON.`;
+
+
 
     case 'nebenkosten':
       return `You are an expert Rental Operating Costs Auditor. Your task is to audit German "Nebenkostenabrechnung" (Tenant Operating Cost Statements) and detect anomalies.
